@@ -1,0 +1,151 @@
+name: CLI release
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish a release after all smoke tests pass
+        type: boolean
+        default: false
+      tag:
+        description: Existing vX.Y.Z tag on main (required for publication)
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: Verify and package
+    runs-on: ubuntu-latest
+    outputs:
+      revision: ${{ steps.revision.outputs.sha }}
+    steps:
+      - name: Validate release inputs
+        env:
+          PUBLISH: ${{ inputs.publish }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          if [[ "$PUBLISH" == true ]]; then
+            if [[ "$GITHUB_REF" != refs/heads/main ||
+                  ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z]+([.-][0-9A-Za-z]+)*)?$ ]]; then
+              echo "Dispatch from main with an existing vX.Y.Z tag to publish." >&2
+              exit 2
+            fi
+          elif [[ -n "$TAG" ]]; then
+            echo "Leave the tag empty when building a snapshot." >&2
+            exit 2
+          fi
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          ref: ${{ inputs.publish && format('refs/tags/{0}', inputs.tag) || github.sha }}
+      - name: Record source revision
+        id: revision
+        env:
+          PUBLISH: ${{ inputs.publish }}
+        run: |
+          if [[ "$PUBLISH" == true ]]; then
+            git merge-base --is-ancestor HEAD origin/main
+          fi
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version: '1.27.1'
+      - run: make verify
+      - uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
+        with:
+          version: v2.20.4
+          install-only: true
+      - if: ${{ !inputs.publish }}
+        run: goreleaser release --snapshot --clean
+      - if: ${{ inputs.publish }}
+        run: goreleaser release --skip=publish --clean
+      - name: Verify packaged assets
+        working-directory: dist
+        run: sha256sum --strict --check checksums.txt
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: release-archives
+          if-no-files-found: error
+          path: |
+            dist/mailwebhook_*_darwin_arm64.tar.gz
+            dist/mailwebhook_*_linux_amd64.tar.gz
+            dist/mailwebhook_*_windows_amd64.zip
+            dist/checksums.txt
+
+  smoke:
+    name: Smoke test ${{ matrix.platform }}
+    needs: package
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            platform: darwin_arm64
+            extension: tar.gz
+          - runner: ubuntu-latest
+            platform: linux_amd64
+            extension: tar.gz
+          - runner: windows-latest
+            platform: windows_amd64
+            extension: zip
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          ref: ${{ needs.package.outputs.revision }}
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version: '1.27.1'
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: release-archives
+          path: dist
+      - name: Test the downloaded archive
+        shell: bash
+        env:
+          PLATFORM: ${{ matrix.platform }}
+          EXTENSION: ${{ matrix.extension }}
+        run: |
+          archives=(dist/mailwebhook_*_"$PLATFORM"."$EXTENSION")
+          if [[ ${#archives[@]} -ne 1 || ! -f "${archives[0]}" ]]; then
+            echo "Expected exactly one $PLATFORM archive." >&2
+            exit 1
+          fi
+          go test -mod=readonly -count=1 ./tests/cli -run '^TestArchiveSmoke$' \
+            -cli-archive "${archives[0]}" -cli-archive-require-https
+
+  publish:
+    name: Publish the tested archives
+    if: ${{ inputs.publish }}
+    needs: [package, smoke]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: release-archives
+          path: dist
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+          REVISION: ${{ needs.package.outputs.revision }}
+        working-directory: dist
+        run: |
+          sha256sum --strict --check checksums.txt
+          actual_revision="$(gh api "repos/$GITHUB_REPOSITORY/commits/$TAG" --jq .sha)"
+          if [[ "$actual_revision" != "$REVISION" ]]; then
+            echo "The release tag no longer points to the tested revision." >&2
+            exit 1
+          fi
+          release_flags=()
+          if [[ "$TAG" == *-* ]]; then release_flags+=(--prerelease); fi
+          gh release create "$TAG" *.tar.gz *.zip checksums.txt \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --title "MailWebhook CLI $TAG" \
+            --notes "Corresponding source for these binaries: https://github.com/$GITHUB_REPOSITORY/tree/$REVISION" \
+            "${release_flags[@]}"

@@ -3,6 +3,7 @@ package cli_test
 import (
 	"bytes"
 	"context"
+	"crypto/tls"
 	"encoding/json"
 	"encoding/pem"
 	"errors"
@@ -79,6 +80,7 @@ func executable(t *testing.T) string {
 
 // invocation describes a script-mode run and its explicit inputs.
 type invocation struct {
+	binary string
 	apiURL string
 	apiKey string
 	cert   string
@@ -99,7 +101,11 @@ func (call invocation) run(t *testing.T) cliResult {
 	t.Helper()
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
-	cmd := exec.CommandContext(ctx, executable(t), call.args...)
+	binary := call.binary
+	if binary == "" {
+		binary = executable(t)
+	}
+	cmd := exec.CommandContext(ctx, binary, call.args...)
 	cmd.Dir = t.TempDir()
 	// Omitting home, proxy, and session settings keeps the subprocess independent
 	// of local configuration, keyrings, and proxies.
@@ -152,8 +158,20 @@ func newHTTPSRecorder(t *testing.T, respond http.HandlerFunc) *httpsRecorder {
 	if runtime.GOOS != "linux" {
 		t.Skip("executable HTTPS fixtures require per-process certificate trust via SSL_CERT_FILE")
 	}
+	recorder := startHTTPSRecorder(t, nil, respond)
+	recorder.certFile = filepath.Join(t.TempDir(), "fixture-ca.pem")
+	pemData := pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: recorder.server.Certificate().Raw})
+	if err := os.WriteFile(recorder.certFile, pemData, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	return recorder
+}
+
+// startHTTPSRecorder accepts a custom certificate chain for native archive smoke tests.
+func startHTTPSRecorder(t *testing.T, tlsConfig *tls.Config, respond http.HandlerFunc) *httpsRecorder {
+	t.Helper()
 	recorder := &httpsRecorder{}
-	recorder.server = httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+	recorder.server = httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
 		body, err := io.ReadAll(req.Body)
 		if err != nil {
 			t.Errorf("read fixture request body: %v", err)
@@ -168,12 +186,9 @@ func newHTTPSRecorder(t *testing.T, respond http.HandlerFunc) *httpsRecorder {
 		recorder.mu.Unlock()
 		respond(w, req)
 	}))
+	recorder.server.TLS = tlsConfig
+	recorder.server.StartTLS()
 	t.Cleanup(recorder.server.Close)
-	recorder.certFile = filepath.Join(t.TempDir(), "fixture-ca.pem")
-	pemData := pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: recorder.server.Certificate().Raw})
-	if err := os.WriteFile(recorder.certFile, pemData, 0o600); err != nil {
-		t.Fatal(err)
-	}
 	return recorder
 }
 

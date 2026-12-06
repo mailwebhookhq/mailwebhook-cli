@@ -47,3 +47,17 @@ Export `MW_API_KEY` in the shell or through your CI secret manager before making
 `make test` builds and tests the phase in `generation/active-phase`. `make test-candidate PHASE=2` and `make test-candidate PHASE=3` generate and test later phases in temporary public-only checkouts. Add the Go build tag `phase2` or `phase3` to test files for operations introduced in those phases.
 
 Run the executable HTTPS tests on Linux, where the harness can give the child process a trusted loopback certificate without modifying system trust. Run `make verify PHASE=N` before promoting a phase. This gate uses jq, checks regeneration, and requires a passing wire test named `TestOperation_<operationId>` in `tests/cli` for every operation in the phase.
+
+## Qualify a release archive
+
+Use GoReleaser v2.20.4 from a clean checkout. The release workflow uses the same pinned version.
+
+```sh
+make verify PHASE=1
+goreleaser release --snapshot --clean
+go test -count=1 ./tests/cli -run '^TestArchiveSmoke$' -cli-archive dist/mailwebhook_*_linux_amd64.tar.gz
+```
+
+Select the archive for the OS and architecture running the smoke test. The test checks the archive contents and executes the extracted binary. Linux uses a per-process trust anchor for the HTTPS read. The disposable macOS and Windows release runners trust a test certificate for the duration of that check and then remove it.
+
+Use the [CLI release workflow](https://github.com/mailwebhookhq/mailwebhook-cli/actions/workflows/release.yml) from `main` to qualify all three archives together. A snapshot leaves the archives and checksums attached to the workflow run. Publication requires an existing version tag on `main` and an explicit publish selection. GitHub publishes the archives tested by the three smoke jobs and links to the source revision used to build them.
