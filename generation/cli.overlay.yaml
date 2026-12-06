@@ -1,0 +1,29 @@
+overlay: 1.0.0
+x-speakeasy-jsonpath: rfc9535
+info:
+  title: MailWebhook CLI compatibility
+  version: 1.0.0
+actions:
+  # Optional query values are represented by flag omission.
+  - target: "$.paths['/v1/events'].get.parameters[?(@.name == 'status')].schema.anyOf"
+    remove: true
+  - target: "$.paths['/v1/events'].get.parameters[?(@.name == 'status')].schema"
+    update:
+      type: string
+  - target: "$.paths['/v1/events'].get.parameters[?(@.name == 'route_id')].schema.anyOf"
+    remove: true
+  - target: "$.paths['/v1/events'].get.parameters[?(@.name == 'route_id')].schema"
+    update:
+      type: string
+  - target: "$.paths['/v1/events'].get.parameters[?(@.name == 'cursor')].schema.anyOf"
+    remove: true
+  - target: "$.paths['/v1/events'].get.parameters[?(@.name == 'cursor')].schema"
+    update:
+      type: string
+  # Whole-body JSON must distinguish omitted input from null and an empty object.
+  - target: "$.paths['/v1/project/api-key/reset'].post.requestBody.content['application/json'].schema"
+    update:
+      x-speakeasy-type-override: any
+  - target: "$.paths['/v1/project/signing-secret/rotate'].post.requestBody.content['application/json'].schema"
+    update:
+      x-speakeasy-type-override: any

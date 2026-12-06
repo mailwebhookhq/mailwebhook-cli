@@ -1,0 +1,25 @@
+configVersion: 2.0.0
+generation:
+  maintainOpenAPIOrder: true
+  fixes:
+    nameResolutionDec2023: true
+    nameResolutionFeb2025: true
+    parameterOrderingFeb2024: true
+    requestResponseComponentNamesFeb2025: true
+    securityFeb2025: true
+    sharedErrorComponentsApr2025: true
+    sharedNestedComponentsJan2026: true
+    nameOverrideFeb2026: true
+    openSingleValueEnumsOct2026: true
+  tests:
+    generateTests: false
+cli:
+  packageName: github.com/mailwebhookhq/mailwebhook-cli
+  cliName: mailwebhook
+  envVarPrefix: MW
+  version: 0.0.0
+  generateRelease: false
+  removeStutter: false
+  interactiveMode: false
+  interactiveAuth: false
+  agentEnvironmentDetection: false

@@ -16,3 +16,24 @@ From the repository root, run the standard-library contract test:
 ```sh
 go test tests/contract/public_test.go
 ```
+
+## Generate and build the CLI
+
+The checked-in Go source is the phase 1 candidate. From a public checkout, run:
+
+```sh
+make build
+bin/mailwebhook --help
+```
+
+The Makefile selects Go 1.27.1. A normal build downloads public Go dependencies as needed. Generation also uses Bash, curl, tar, shasum and rsync.
+
+```sh
+make generate PHASE=1
+make check-generated PHASE=1
+go test ./internal/generation ./tests/contract
+```
+
+The generation script downloads and verifies the Speakeasy v2.969.8 source archive. It applies the compatibility overlay in strict mode to the full contract, then reads `generation/commands.yaml` to select and name the operations for the requested phase. It compiles the result before updating generated files. `make check-generated` regenerates into temporary storage and reports source drift.
+
+Use a disposable checkout to generate and build phase 2 or 3. The phases expose 4, 18 and 27 API commands respectively. To change the checked-in candidate, regenerate the desired phase and review the generated changes together. Keep the Go source and generated notices together. The local generation command elects AGPL-3.0-only for the generated output. Confirm the distribution license before publishing that output.
