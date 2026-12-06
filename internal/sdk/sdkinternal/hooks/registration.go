@@ -1,28 +1,27 @@
 package hooks
 
-/*
- * This file is only ever generated once on the first generation and then is free to be modified.
- * Any hooks you wish to add should be registered in the initHooks function. Feel free to define
- * your hooks in this file or in separate files in the hooks package.
- *
- * Hooks are registered per SDK instance, and are valid for the lifetime of the SDK instance.
- */
+import (
+	"errors"
+	"fmt"
+	"io"
+	"net/http"
+	"syscall"
+)
 
+// initHooks installs MailWebhook hooks for the lifetime of the SDK instance.
 func initHooks(h *Hooks) {
-	// Hooks are registered per SDK instance, and are valid for the lifetime of the SDK instance.
-	// Add any hooks you wish to add here. Feel free to define your hooks in this file or in
-	// separate files in the hooks package.
-	//
-	// The following methods are available for registering hooks:
-	_ = h.registerSDKInitHook
-	_ = h.registerBeforeRequestHook
-	_ = h.registerAfterSuccessHook
-	_ = h.registerAfterErrorHook
+	h.registerAfterErrorHook(replayOutcomeHook{})
+}
 
-	// Example:
-	// exampleHook := &ExampleHook{}
-	// h.registerSDKInitHook(exampleHook)
-	// h.registerBeforeRequestHook(exampleHook)
-	// h.registerAfterErrorHook(exampleHook)
-	// h.registerAfterSuccessHook(exampleHook)
+// replayOutcomeHook distinguishes a lost replay response from an API rejection.
+type replayOutcomeHook struct{}
+
+// AfterError preserves API responses and annotates connection loss before a
+// response, since the server could already have queued the replay.
+func (replayOutcomeHook) AfterError(ctx AfterErrorContext, response *http.Response, err error) (*http.Response, error) {
+	if ctx.OperationID == "replayEvent" && response == nil &&
+		(errors.Is(err, io.EOF) || errors.Is(err, io.ErrUnexpectedEOF) || errors.Is(err, syscall.ECONNRESET)) {
+		return nil, fmt.Errorf("replay outcome is unknown (%w). Check delivery with mailwebhook events attempts EVENT_ID before retrying", err)
+	}
+	return response, err
 }
