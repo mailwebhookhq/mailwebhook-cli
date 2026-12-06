@@ -9,6 +9,7 @@ import (
 	"errors"
 	"flag"
 	"io"
+	"mime"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -17,6 +18,7 @@ import (
 	"path/filepath"
 	"reflect"
 	"runtime"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -227,14 +229,50 @@ func requireJSONResponse(t *testing.T, result cliResult, fixture string) {
 	if result.exit != 0 || result.stderr != "" {
 		t.Fatalf("want successful JSON response, got %+v", result)
 	}
-	var actual, expected any
-	if err := json.Unmarshal([]byte(result.stdout), &actual); err != nil {
-		t.Fatalf("decode stdout: %v", err)
+	requireJSONPayload(t, "stdout", result.stdout, fixture)
+}
+
+// requireJSONPayload compares JSON values without rounding integers through float64.
+func requireJSONPayload(t *testing.T, label, actual, expected string) {
+	t.Helper()
+	payloads := [2]any{}
+	for i, payload := range []string{actual, expected} {
+		if !json.Valid([]byte(payload)) {
+			t.Fatalf("invalid JSON in %s comparison: %q", label, payload)
+		}
+		decoder := json.NewDecoder(strings.NewReader(payload))
+		decoder.UseNumber()
+		if err := decoder.Decode(&payloads[i]); err != nil {
+			t.Fatalf("decode %s: %v", label, err)
+		}
 	}
-	if err := json.Unmarshal([]byte(fixture), &expected); err != nil {
-		t.Fatalf("decode test fixture: %v", err)
+	if !reflect.DeepEqual(payloads[0], payloads[1]) {
+		t.Errorf("%s = %s, want %s", label, actual, expected)
 	}
-	if !reflect.DeepEqual(actual, expected) {
-		t.Errorf("stdout = %s, want %s", result.stdout, fixture)
+}
+
+// requireMutationRequest verifies the request target, authentication and JSON payload.
+func requireMutationRequest(t *testing.T, requests []recordedRequest, method, path, body string) {
+	t.Helper()
+	if len(requests) != 1 {
+		t.Fatalf("want one %s request to %s, got %d", method, path, len(requests))
 	}
+	req := requests[0]
+	if req.method != method || req.path != path || len(req.query) != 0 {
+		t.Errorf("want %s %s without a query, got %s %s with query %v", method, path, req.method, req.path, req.query)
+	}
+	if keys := req.headers.Values("X-API-Key"); len(keys) != 1 || keys[0] != fixtureAPIKey {
+		t.Error("want exactly one fixture API key on the request")
+	}
+	if body == "" {
+		if req.body != "" {
+			t.Error("expected a bodyless request")
+		}
+		return
+	}
+	contentType, _, err := mime.ParseMediaType(req.headers.Get("Content-Type"))
+	if err != nil || contentType != "application/json" {
+		t.Errorf("want application/json request, got %q", req.headers.Get("Content-Type"))
+	}
+	requireJSONPayload(t, "request body", req.body, body)
 }

@@ -3,13 +3,10 @@
 package cli_test
 
 import (
-	"encoding/json"
-	"mime"
 	"net/http"
 	"net/url"
 	"os"
 	"path/filepath"
-	"reflect"
 	"strings"
 	"testing"
 )
@@ -68,7 +65,7 @@ func TestOperation_createEndpoint(t *testing.T) {
 		// Successful command output retains the endpoint response for the caller.
 		got.stderr = ""
 		requireJSONResponse(t, got, endpointOutput)
-		requireEndpointRequest(t, recorder.requests(), http.MethodPost, "/v1/endpoints", endpointInput)
+		requireMutationRequest(t, recorder.requests(), http.MethodPost, "/v1/endpoints", endpointInput)
 	})
 
 	t.Run("malformed file fails locally", func(t *testing.T) {
@@ -98,7 +95,7 @@ func TestOperation_createEndpoint(t *testing.T) {
 			input: strings.NewReader(rejected), args: []string{"endpoints", "create", "-o", "json"},
 		}).run(t)
 		assertFailure(t, got, "Endpoint URL must be an absolute URI")
-		requireEndpointRequest(t, recorder.requests(), http.MethodPost, "/v1/endpoints", rejected)
+		requireMutationRequest(t, recorder.requests(), http.MethodPost, "/v1/endpoints", rejected)
 	})
 }
 
@@ -114,7 +111,7 @@ func TestOperation_updateEndpoint(t *testing.T) {
 		input: strings.NewReader(update), args: []string{"endpoints", "update", endpointID, "-o", "json"},
 	}).run(t)
 	requireJSONResponse(t, got, response)
-	requireEndpointRequest(t, recorder.requests(), http.MethodPatch, endpointPath, update)
+	requireMutationRequest(t, recorder.requests(), http.MethodPatch, endpointPath, update)
 }
 
 // TestOperation_deleteEndpoint checks a single authenticated DELETE and an empty 204 result.
@@ -126,40 +123,5 @@ func TestOperation_deleteEndpoint(t *testing.T) {
 	if got.exit != 0 || got.stdout != "" || got.stderr != "" {
 		t.Fatalf("want exit zero and no output for HTTP 204, got %+v", got)
 	}
-	requireEndpointRequest(t, recorder.requests(), http.MethodDelete, endpointPath, "")
-}
-
-// requireEndpointRequest verifies the request target, authentication and JSON payload.
-func requireEndpointRequest(t *testing.T, requests []recordedRequest, method, path, body string) {
-	t.Helper()
-	if len(requests) != 1 {
-		t.Fatalf("want one %s request to %s, got %d", method, path, len(requests))
-	}
-	req := requests[0]
-	if req.method != method || req.path != path || len(req.query) != 0 {
-		t.Errorf("want %s %s without a query, got %s %s with query %v", method, path, req.method, req.path, req.query)
-	}
-	if keys := req.headers.Values("X-API-Key"); len(keys) != 1 || keys[0] != fixtureAPIKey {
-		t.Error("want exactly one fixture API key on the request")
-	}
-	if body == "" {
-		if req.body != "" {
-			t.Error("expected a bodyless request")
-		}
-		return
-	}
-	contentType, _, err := mime.ParseMediaType(req.headers.Get("Content-Type"))
-	if err != nil || contentType != "application/json" {
-		t.Errorf("want application/json request, got %q", req.headers.Get("Content-Type"))
-	}
-	var actual, expected map[string]any
-	if err := json.Unmarshal([]byte(req.body), &actual); err != nil {
-		t.Fatalf("decode captured request: %v", err)
-	}
-	if err := json.Unmarshal([]byte(body), &expected); err != nil {
-		t.Fatalf("decode expected request: %v", err)
-	}
-	if !reflect.DeepEqual(actual, expected) {
-		t.Errorf("request body = %s, want %s", req.body, body)
-	}
+	requireMutationRequest(t, recorder.requests(), http.MethodDelete, endpointPath, "")
 }
