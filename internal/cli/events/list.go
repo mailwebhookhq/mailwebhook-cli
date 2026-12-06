@@ -18,7 +18,7 @@ import (
 var listCmdMeta = []flagutil.FlagMeta{
 	{FlagName: "status", Shorthand: "s", FieldPath: "Status", Kind: flagutil.FlagKindString, Optional: true, Description: "Filter by status"},
 	{FlagName: "route-id", Shorthand: "r", FieldPath: "RouteID", Kind: flagutil.FlagKindString, Optional: true, Description: "Filter by route id"},
-	{FlagName: "limit", Shorthand: "l", FieldPath: "Limit", Kind: flagutil.FlagKindInt64, Optional: true, HasDefault: true, DefaultInt: 50, HasMinimum: true, Minimum: 1, HasMaximum: true, Maximum: 200, Description: "Max items per page"},
+	{FlagName: "limit", Shorthand: "l", FieldPath: "Limit", Kind: flagutil.FlagKindInt64, Optional: true, HasMinimum: true, Minimum: 1, HasMaximum: true, Maximum: 200, Description: "Max items per page"},
 	{FlagName: "cursor", Shorthand: "c", FieldPath: "Cursor", Kind: flagutil.FlagKindString, Optional: true, Description: "Opaque cursor for pagination"},
 }
 

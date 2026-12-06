@@ -20,6 +20,9 @@ actions:
   - target: "$.paths['/v1/events'].get.parameters[?(@.name == 'cursor')].schema"
     update:
       type: string
+  # Let the API apply its default when --limit is omitted.
+  - target: "$.paths['/v1/events'].get.parameters[?(@.name == 'limit')].schema.default"
+    remove: true
   # Whole-body JSON must distinguish omitted input from null and an empty object.
   - target: "$.paths['/v1/project/api-key/reset'].post.requestBody.content['application/json'].schema"
     update:

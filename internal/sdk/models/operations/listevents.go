@@ -15,20 +15,9 @@ type ListEventsRequest struct {
 	// Filter by route id
 	RouteID *string `queryParam:"style=form,explode=true,name=route_id"`
 	// Max items per page
-	Limit *int64 `default:"50" queryParam:"style=form,explode=true,name=limit"`
+	Limit *int64 `queryParam:"style=form,explode=true,name=limit"`
 	// Opaque cursor for pagination
 	Cursor *string `queryParam:"style=form,explode=true,name=cursor"`
-}
-
-func (l ListEventsRequest) MarshalJSON() ([]byte, error) {
-	return utils.MarshalJSON(l, "", false)
-}
-
-func (l *ListEventsRequest) UnmarshalJSON(data []byte) error {
-	if err := utils.UnmarshalJSON(data, &l, "", false, nil); err != nil {
-		return err
-	}
-	return nil
 }
 
 func (l *ListEventsRequest) GetStatus() *string {
