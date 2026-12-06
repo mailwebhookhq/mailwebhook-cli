@@ -1,0 +1,3333 @@
+{
+  "components": {
+    "schemas": {
+      "AttachmentUrlResponse": {
+        "properties": {
+          "expires_at": {
+            "description": "UTC expiration time for the URL",
+            "format": "date-time",
+            "title": "Expires At",
+            "type": "string"
+          },
+          "headers": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Headers",
+            "type": "object"
+          },
+          "method": {
+            "default": "GET",
+            "title": "Method",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "expires_at"
+        ],
+        "title": "AttachmentUrlResponse",
+        "type": "object"
+      },
+      "AttemptBodyCapture": {
+        "description": "Decoded body preview with truncation metadata.",
+        "properties": {
+          "content_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Content Type"
+          },
+          "original_bytes": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original Bytes"
+          },
+          "preview_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preview Text"
+          },
+          "stored_bytes": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stored Bytes"
+          },
+          "truncated": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Truncated"
+          }
+        },
+        "title": "AttemptBodyCapture",
+        "type": "object"
+      },
+      "AttemptHeadersCapture": {
+        "description": "Decoded header preview with truncation metadata.",
+        "properties": {
+          "original_bytes": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original Bytes"
+          },
+          "stored_bytes": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stored Bytes"
+          },
+          "truncated": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Truncated"
+          },
+          "values": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Values"
+          }
+        },
+        "title": "AttemptHeadersCapture",
+        "type": "object"
+      },
+      "AttemptItemRead": {
+        "description": "Result of one webhook delivery attempt.",
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "http_status": {
+            "title": "Http Status",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "latency_ms": {
+            "title": "Latency Ms",
+            "type": "integer"
+          },
+          "request_capture": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AttemptRequestCapture"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "response_capture": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AttemptResponseCapture"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "http_status",
+          "latency_ms",
+          "created_at"
+        ],
+        "title": "AttemptItemRead",
+        "type": "object"
+      },
+      "AttemptRequestCapture": {
+        "description": "Request-side capture section for one delivery attempt.",
+        "properties": {
+          "body": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AttemptBodyCapture"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "headers": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AttemptHeadersCapture"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "method": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Method"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          }
+        },
+        "title": "AttemptRequestCapture",
+        "type": "object"
+      },
+      "AttemptResponseCapture": {
+        "description": "Response-side capture section for one delivery attempt.",
+        "properties": {
+          "body": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AttemptBodyCapture"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "headers": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AttemptHeadersCapture"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "network_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Network Error"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          }
+        },
+        "title": "AttemptResponseCapture",
+        "type": "object"
+      },
+      "BillingPlanResponse": {
+        "properties": {
+          "period": {
+            "$ref": "#/components/schemas/PeriodInfo"
+          },
+          "plan": {
+            "$ref": "#/components/schemas/PlanInfo"
+          },
+          "remaining": {
+            "$ref": "#/components/schemas/RemainingInfo"
+          },
+          "usage": {
+            "$ref": "#/components/schemas/UsageCounters"
+          }
+        },
+        "required": [
+          "plan",
+          "period",
+          "usage",
+          "remaining"
+        ],
+        "title": "BillingPlanResponse",
+        "type": "object"
+      },
+      "ChatRoutePairCreateRequest": {
+        "additionalProperties": false,
+        "description": "Configure a Slack or Telegram destination and route.",
+        "properties": {
+          "bot_api_key": {
+            "minLength": 1,
+            "title": "Bot Api Key",
+            "type": "string",
+            "description": "Bot credential for the chosen chat provider."
+          },
+          "channel_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Channel Id",
+            "description": "Slack channel identifier. Required for Slack."
+          },
+          "chat_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chat Id",
+            "description": "Telegram chat identifier. Required for Telegram."
+          },
+          "enabled": {
+            "default": true,
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "endpoint_name": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Endpoint Name"
+          },
+          "provider": {
+            "enum": [
+              "slack",
+              "telegram"
+            ],
+            "title": "Provider",
+            "type": "string"
+          },
+          "route_name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Route Name",
+            "type": "string"
+          },
+          "rule": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rule",
+            "description": "Optional routing rule. The default matches all messages."
+          }
+        },
+        "required": [
+          "provider",
+          "route_name",
+          "bot_api_key"
+        ],
+        "title": "ChatRoutePairCreateRequest",
+        "type": "object"
+      },
+      "ChatRoutePairCreateResponse": {
+        "description": "API response envelope for chat route pair provisioning.",
+        "properties": {
+          "endpoint_id": {
+            "format": "uuid",
+            "title": "Endpoint Id",
+            "type": "string"
+          },
+          "endpoint_reused": {
+            "title": "Endpoint Reused",
+            "type": "boolean"
+          },
+          "provider": {
+            "enum": [
+              "slack",
+              "telegram"
+            ],
+            "title": "Provider",
+            "type": "string"
+          },
+          "route_id": {
+            "format": "uuid",
+            "title": "Route Id",
+            "type": "string"
+          },
+          "route_reused": {
+            "title": "Route Reused",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "provider",
+          "endpoint_id",
+          "route_id",
+          "endpoint_reused",
+          "route_reused"
+        ],
+        "title": "ChatRoutePairCreateResponse",
+        "type": "object"
+      },
+      "EndpointCreate": {
+        "properties": {
+          "headers": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Headers",
+            "type": "object"
+          },
+          "timeout_s": {
+            "default": 10,
+            "title": "Timeout S",
+            "type": "integer"
+          },
+          "url": {
+            "format": "uri",
+            "maxLength": 2083,
+            "minLength": 1,
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "title": "EndpointCreate",
+        "type": "object"
+      },
+      "EndpointOut": {
+        "properties": {
+          "headers": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Headers",
+            "type": "object"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "timeout_s": {
+            "title": "Timeout S",
+            "type": "integer"
+          },
+          "url": {
+            "format": "uri",
+            "maxLength": 2083,
+            "minLength": 1,
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "url",
+          "headers",
+          "timeout_s"
+        ],
+        "title": "EndpointOut",
+        "type": "object"
+      },
+      "EndpointUpdate": {
+        "properties": {
+          "headers": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Headers"
+          },
+          "timeout_s": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timeout S"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "format": "uri",
+                "maxLength": 2083,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          }
+        },
+        "title": "EndpointUpdate",
+        "type": "object"
+      },
+      "EventDetailResponse": {
+        "properties": {
+          "attempts": {
+            "title": "Attempts",
+            "type": "integer"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "last_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Error"
+          },
+          "message": {
+            "$ref": "#/components/schemas/EventMessageSummary"
+          },
+          "route_id": {
+            "format": "uuid",
+            "title": "Route Id",
+            "type": "string"
+          },
+          "routing": {
+            "additionalProperties": true,
+            "title": "Routing",
+            "type": "object"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "route_id",
+          "status",
+          "attempts",
+          "last_error",
+          "created_at",
+          "updated_at",
+          "message",
+          "routing"
+        ],
+        "title": "EventDetailResponse",
+        "type": "object"
+      },
+      "EventListItem": {
+        "properties": {
+          "attempts": {
+            "title": "Attempts",
+            "type": "integer"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "route_id": {
+            "format": "uuid",
+            "title": "Route Id",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "route_id",
+          "status",
+          "attempts",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "EventListItem",
+        "type": "object"
+      },
+      "EventListResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/EventListItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "EventListResponse",
+        "type": "object"
+      },
+      "EventMessageSummary": {
+        "properties": {
+          "from": {
+            "items": {
+              "type": "string"
+            },
+            "title": "From",
+            "type": "array"
+          },
+          "message_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message Id"
+          },
+          "subject": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subject"
+          },
+          "to": {
+            "items": {
+              "type": "string"
+            },
+            "title": "To",
+            "type": "array"
+          }
+        },
+        "title": "EventMessageSummary",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "HttpsRoutePairCreateRequest": {
+        "additionalProperties": false,
+        "description": "Configure an HTTPS destination and route.",
+        "properties": {
+          "enabled": {
+            "default": true,
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "endpoint_headers": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Endpoint Headers",
+            "type": "object"
+          },
+          "endpoint_url": {
+            "maxLength": 2048,
+            "minLength": 1,
+            "title": "Endpoint Url",
+            "type": "string"
+          },
+          "pipeline": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pipeline",
+            "description": "Optional transformation pipeline. The default produces generic JSON."
+          },
+          "route_name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Route Name",
+            "type": "string"
+          },
+          "rule": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rule",
+            "description": "Optional routing rule. The default matches all messages."
+          },
+          "timeout_s": {
+            "default": 10,
+            "maximum": 60.0,
+            "minimum": 1.0,
+            "title": "Timeout S",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "route_name",
+          "endpoint_url"
+        ],
+        "title": "HttpsRoutePairCreateRequest",
+        "type": "object"
+      },
+      "HttpsRoutePairCreateResponse": {
+        "description": "API response envelope for HTTPS route pair provisioning.",
+        "properties": {
+          "endpoint_id": {
+            "format": "uuid",
+            "title": "Endpoint Id",
+            "type": "string"
+          },
+          "endpoint_reused": {
+            "title": "Endpoint Reused",
+            "type": "boolean"
+          },
+          "route_id": {
+            "format": "uuid",
+            "title": "Route Id",
+            "type": "string"
+          },
+          "route_reused": {
+            "title": "Route Reused",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "endpoint_id",
+          "route_id",
+          "endpoint_reused",
+          "route_reused"
+        ],
+        "title": "HttpsRoutePairCreateResponse",
+        "type": "object"
+      },
+      "PeriodInfo": {
+        "properties": {
+          "end": {
+            "title": "End",
+            "type": "string"
+          },
+          "start": {
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "start",
+          "end"
+        ],
+        "title": "PeriodInfo",
+        "type": "object"
+      },
+      "PipelineConfig": {
+        "description": "Ordered transformations applied during webhook delivery.",
+        "properties": {
+          "steps": {
+            "description": "Ordered list of steps. Each step is a mapping with keys: 'name' (str) and optional 'args' (dict).",
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Steps",
+            "type": "array"
+          }
+        },
+        "title": "PipelineConfig",
+        "type": "object"
+      },
+      "PlanInfo": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "features": {
+            "additionalProperties": true,
+            "title": "Features",
+            "type": "object"
+          },
+          "limits": {
+            "additionalProperties": true,
+            "title": "Limits",
+            "type": "object"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "limits",
+          "features"
+        ],
+        "title": "PlanInfo",
+        "type": "object"
+      },
+      "ProjectApiKeyCreateRequest": {
+        "additionalProperties": false,
+        "description": "Request body for creating an additional project API key.",
+        "properties": {
+          "name": {
+            "description": "Human-readable label for the new API key.",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "ProjectApiKeyCreateRequest",
+        "type": "object"
+      },
+      "ProjectApiKeyCreateResponse": {
+        "description": "Response envelope for creating a project API key.",
+        "properties": {
+          "api_key": {
+            "$ref": "#/components/schemas/ProjectApiKeyCreatedOut"
+          }
+        },
+        "required": [
+          "api_key"
+        ],
+        "title": "ProjectApiKeyCreateResponse",
+        "type": "object"
+      },
+      "ProjectApiKeyCreatedOut": {
+        "description": "Created API key metadata and the one-time plaintext secret.",
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "disabled_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Disabled At"
+          },
+          "disabled_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Disabled By"
+          },
+          "disabled_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Disabled Reason"
+          },
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "last_used_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Used At"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "secret": {
+            "title": "Secret",
+            "type": "string",
+            "description": "Plaintext API key returned only once."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "created_at",
+          "last_used_at",
+          "enabled",
+          "disabled_at",
+          "disabled_reason",
+          "disabled_by",
+          "secret"
+        ],
+        "title": "ProjectApiKeyCreatedOut",
+        "type": "object"
+      },
+      "ProjectApiKeyListResponse": {
+        "description": "Response envelope for listing project API keys.",
+        "properties": {
+          "api_keys": {
+            "items": {
+              "$ref": "#/components/schemas/ProjectApiKeySummaryOut"
+            },
+            "title": "Api Keys",
+            "type": "array"
+          }
+        },
+        "required": [
+          "api_keys"
+        ],
+        "title": "ProjectApiKeyListResponse",
+        "type": "object"
+      },
+      "ProjectApiKeyRenameRequest": {
+        "additionalProperties": false,
+        "description": "Request body for renaming a project API key.",
+        "properties": {
+          "name": {
+            "description": "New human-readable API key label.",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "ProjectApiKeyRenameRequest",
+        "type": "object"
+      },
+      "ProjectApiKeyResetOut": {
+        "description": "Replacement API key and its one-time plaintext secret.",
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "secret": {
+            "title": "Secret",
+            "type": "string",
+            "description": "Plaintext replacement API key returned only once."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "secret"
+        ],
+        "title": "ProjectApiKeyResetOut",
+        "type": "object"
+      },
+      "ProjectApiKeyResetRequest": {
+        "additionalProperties": false,
+        "description": "Optional request body for API-key reset.",
+        "properties": {
+          "api_key_name": {
+            "default": "default",
+            "description": "Label assigned to the replacement API key.",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Api Key Name",
+            "type": "string"
+          }
+        },
+        "title": "ProjectApiKeyResetRequest",
+        "type": "object"
+      },
+      "ProjectApiKeyResetResponse": {
+        "description": "Response envelope for API-key reset.",
+        "properties": {
+          "api_key": {
+            "$ref": "#/components/schemas/ProjectApiKeyResetOut"
+          }
+        },
+        "required": [
+          "api_key"
+        ],
+        "title": "ProjectApiKeyResetResponse",
+        "type": "object"
+      },
+      "ProjectApiKeyResponse": {
+        "description": "Response envelope for one project API key.",
+        "properties": {
+          "api_key": {
+            "$ref": "#/components/schemas/ProjectApiKeySummaryOut"
+          }
+        },
+        "required": [
+          "api_key"
+        ],
+        "title": "ProjectApiKeyResponse",
+        "type": "object"
+      },
+      "ProjectApiKeySummaryOut": {
+        "description": "Public API key metadata without secret material.",
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "disabled_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Disabled At"
+          },
+          "disabled_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Disabled By"
+          },
+          "disabled_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Disabled Reason"
+          },
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "last_used_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Used At"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "created_at",
+          "last_used_at",
+          "enabled",
+          "disabled_at",
+          "disabled_reason",
+          "disabled_by"
+        ],
+        "title": "ProjectApiKeySummaryOut",
+        "type": "object"
+      },
+      "ProjectSigningSecretActivateResponse": {
+        "description": "Response envelope for activating a pending signing-secret rotation.",
+        "properties": {
+          "retired_kid": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retired Kid"
+          },
+          "signing_secret": {
+            "$ref": "#/components/schemas/SigningSecretMetadataOut"
+          },
+          "updated_route_count": {
+            "minimum": 0.0,
+            "title": "Updated Route Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "signing_secret",
+          "retired_kid",
+          "updated_route_count"
+        ],
+        "title": "ProjectSigningSecretActivateResponse",
+        "type": "object"
+      },
+      "ProjectSigningSecretResponse": {
+        "description": "Response envelope for project signing-secret state.",
+        "properties": {
+          "active": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SigningSecretMetadataOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "pending": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SigningSecretMetadataOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "active",
+          "pending"
+        ],
+        "title": "ProjectSigningSecretResponse",
+        "type": "object"
+      },
+      "ProjectSigningSecretRotateRequest": {
+        "additionalProperties": false,
+        "description": "Request body for creating a pending signing-secret rotation.",
+        "properties": {
+          "kid": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional signing-secret KID. Omit to generate one automatically.",
+            "title": "Kid"
+          }
+        },
+        "title": "ProjectSigningSecretRotateRequest",
+        "type": "object"
+      },
+      "ProjectSigningSecretRotateResponse": {
+        "description": "Pending signing-secret metadata and the one-time plaintext secret.",
+        "properties": {
+          "secret": {
+            "title": "Secret",
+            "type": "string",
+            "description": "Plaintext signing secret returned only once."
+          },
+          "signing_secret": {
+            "$ref": "#/components/schemas/SigningSecretMetadataOut"
+          }
+        },
+        "required": [
+          "signing_secret",
+          "secret"
+        ],
+        "title": "ProjectSigningSecretRotateResponse",
+        "type": "object"
+      },
+      "RemainingInfo": {
+        "properties": {
+          "monthly_bytes_out": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Monthly Bytes Out"
+          },
+          "monthly_events": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Monthly Events"
+          }
+        },
+        "required": [
+          "monthly_events",
+          "monthly_bytes_out"
+        ],
+        "title": "RemainingInfo",
+        "type": "object"
+      },
+      "ReplayResponse": {
+        "properties": {
+          "event_id": {
+            "title": "Event Id",
+            "type": "string"
+          },
+          "queued": {
+            "title": "Queued",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "queued",
+          "event_id"
+        ],
+        "title": "ReplayResponse",
+        "type": "object"
+      },
+      "RouteCreate": {
+        "properties": {
+          "enabled": {
+            "default": true,
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "endpoint_id": {
+            "format": "uuid",
+            "title": "Endpoint Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "pipeline": {
+            "$ref": "#/components/schemas/PipelineConfig"
+          },
+          "rule": {
+            "$ref": "#/components/schemas/RouteRule"
+          },
+          "signing_secret_kid": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Signing Secret Kid"
+          }
+        },
+        "required": [
+          "name",
+          "endpoint_id",
+          "rule",
+          "pipeline"
+        ],
+        "title": "RouteCreate",
+        "type": "object"
+      },
+      "RouteOut": {
+        "properties": {
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "endpoint_id": {
+            "format": "uuid",
+            "title": "Endpoint Id",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "pipeline": {
+            "$ref": "#/components/schemas/PipelineConfig"
+          },
+          "rule": {
+            "$ref": "#/components/schemas/RouteRule"
+          },
+          "signing_secret_kid": {
+            "title": "Signing Secret Kid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "endpoint_id",
+          "signing_secret_kid",
+          "rule",
+          "pipeline",
+          "enabled"
+        ],
+        "title": "RouteOut",
+        "type": "object"
+      },
+      "RouteRule": {
+        "additionalProperties": true,
+        "description": "Conditions used to select messages for delivery.",
+        "properties": {
+          "all": {
+            "items": {},
+            "title": "All",
+            "type": "array"
+          },
+          "any": {
+            "items": {},
+            "title": "Any",
+            "type": "array"
+          },
+          "attachments_mime": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Attachments Mime",
+            "type": "array",
+            "description": "Match attachment content types using glob patterns."
+          },
+          "from_contains": {
+            "items": {
+              "type": "string"
+            },
+            "title": "From Contains",
+            "type": "array"
+          },
+          "from_domains": {
+            "items": {
+              "type": "string"
+            },
+            "title": "From Domains",
+            "type": "array",
+            "description": "Match exact sender domains."
+          },
+          "from_emails": {
+            "items": {
+              "type": "string"
+            },
+            "title": "From Emails",
+            "type": "array"
+          },
+          "headers_contains": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Headers Contains",
+            "type": "object"
+          },
+          "headers_equals": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Headers Equals",
+            "type": "object",
+            "description": "Match normalized header values exactly."
+          },
+          "negate": {
+            "anyOf": [
+              {},
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Negate"
+          },
+          "none": {
+            "items": {},
+            "title": "None",
+            "type": "array"
+          },
+          "subject_contains": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Subject Contains",
+            "type": "array",
+            "description": "Match substrings in the email subject."
+          },
+          "subject_regex": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Subject Regex",
+            "type": "array"
+          },
+          "to_contains": {
+            "items": {
+              "type": "string"
+            },
+            "title": "To Contains",
+            "type": "array",
+            "description": "Match substrings in recipient email addresses."
+          },
+          "to_emails": {
+            "items": {
+              "type": "string"
+            },
+            "title": "To Emails",
+            "type": "array"
+          }
+        },
+        "title": "RouteRule",
+        "type": "object"
+      },
+      "RouteUpdate": {
+        "properties": {
+          "enabled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Enabled"
+          },
+          "endpoint_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Endpoint Id"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "pipeline": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PipelineConfig"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rule": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RouteRule"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "signing_secret_kid": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Signing Secret Kid"
+          }
+        },
+        "title": "RouteUpdate",
+        "type": "object"
+      },
+      "SigningSecretMetadataOut": {
+        "description": "Public signing-secret metadata without plaintext or encrypted values.",
+        "properties": {
+          "activated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Activated At"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "kid": {
+            "title": "Kid",
+            "type": "string"
+          },
+          "not_after": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Not After"
+          },
+          "not_before": {
+            "format": "date-time",
+            "title": "Not Before",
+            "type": "string"
+          },
+          "retired_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retired At"
+          },
+          "state": {
+            "enum": [
+              "active",
+              "pending",
+              "retired"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kid",
+          "state",
+          "created_at",
+          "not_before",
+          "not_after",
+          "activated_at",
+          "retired_at"
+        ],
+        "title": "SigningSecretMetadataOut",
+        "type": "object"
+      },
+      "UsageCounters": {
+        "properties": {
+          "bytes_in": {
+            "title": "Bytes In",
+            "type": "integer"
+          },
+          "bytes_out": {
+            "title": "Bytes Out",
+            "type": "integer"
+          },
+          "deliveries_attempted": {
+            "title": "Deliveries Attempted",
+            "type": "integer"
+          },
+          "deliveries_succeeded": {
+            "title": "Deliveries Succeeded",
+            "type": "integer"
+          },
+          "events_ingested": {
+            "title": "Events Ingested",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "events_ingested",
+          "deliveries_attempted",
+          "deliveries_succeeded",
+          "bytes_in",
+          "bytes_out"
+        ],
+        "title": "UsageCounters",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "ApiKeyAuth": {
+        "description": "Project-scoped API key. Provide as `X-API-Key: <key>`",
+        "in": "header",
+        "name": "X-API-Key",
+        "type": "apiKey"
+      }
+    }
+  },
+  "info": {
+    "description": "Manage MailWebhook projects over HTTPS. Authenticate with a project API key in the X-API-Key header.",
+    "title": "MailWebhook Public API",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/v1/billing/plan": {
+      "get": {
+        "operationId": "getBillingPlan",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingPlanResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get the billing plan",
+        "tags": [
+          "billing"
+        ],
+        "description": "Returns the effective plan, subscription period, current calendar-month usage, and remaining quotas."
+      }
+    },
+    "/v1/endpoints": {
+      "get": {
+        "operationId": "listEndpoints",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/EndpointOut"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List endpoints",
+        "tags": [
+          "endpoints"
+        ]
+      },
+      "post": {
+        "operationId": "createEndpoint",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EndpointCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EndpointOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create an endpoint",
+        "tags": [
+          "endpoints"
+        ]
+      }
+    },
+    "/v1/endpoints/{endpoint_id}": {
+      "delete": {
+        "operationId": "deleteEndpoint",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "endpoint_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Endpoint Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete an endpoint",
+        "tags": [
+          "endpoints"
+        ]
+      },
+      "get": {
+        "operationId": "getEndpoint",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "endpoint_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Endpoint Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EndpointOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get an endpoint",
+        "tags": [
+          "endpoints"
+        ]
+      },
+      "patch": {
+        "operationId": "updateEndpoint",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "endpoint_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Endpoint Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EndpointUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EndpointOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update an endpoint",
+        "tags": [
+          "endpoints"
+        ]
+      }
+    },
+    "/v1/events": {
+      "get": {
+        "operationId": "listEvents",
+        "parameters": [
+          {
+            "description": "Filter by status",
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter by status",
+              "title": "Status"
+            }
+          },
+          {
+            "description": "Filter by route id",
+            "in": "query",
+            "name": "route_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter by route id",
+              "title": "Route Id"
+            }
+          },
+          {
+            "description": "Max items per page",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "description": "Max items per page",
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Opaque cursor for pagination",
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Opaque cursor for pagination",
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List events",
+        "tags": [
+          "events"
+        ],
+        "description": "Returns one page of events. Pass the next cursor back unchanged to retrieve the following page."
+      }
+    },
+    "/v1/events/{event_id}": {
+      "get": {
+        "operationId": "getEvent",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "event_id",
+            "required": true,
+            "schema": {
+              "title": "Event Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventDetailResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get an event",
+        "tags": [
+          "events"
+        ]
+      }
+    },
+    "/v1/events/{event_id}/attempts": {
+      "get": {
+        "operationId": "listEventAttempts",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "event_id",
+            "required": true,
+            "schema": {
+              "title": "Event Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AttemptItemRead"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List delivery attempts",
+        "tags": [
+          "events"
+        ]
+      }
+    },
+    "/v1/events/{event_id}/replay": {
+      "post": {
+        "operationId": "replayEvent",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "event_id",
+            "required": true,
+            "schema": {
+              "title": "Event Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReplayResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Request an event replay",
+        "tags": [
+          "events"
+        ],
+        "description": "Requests another delivery for an event in your project. A queued replay does not confirm delivery. If the event cannot be found in your project, the API returns 404."
+      }
+    },
+    "/v1/messages/{message_id}/attachments/{attachment_id}/url": {
+      "get": {
+        "operationId": "getAttachmentUrl",
+        "parameters": [
+          {
+            "description": "Message identifier.",
+            "in": "path",
+            "name": "message_id",
+            "required": true,
+            "schema": {
+              "description": "Message identifier.",
+              "title": "Message Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Attachment identifier.",
+            "in": "path",
+            "name": "attachment_id",
+            "required": true,
+            "schema": {
+              "description": "Attachment identifier.",
+              "title": "Attachment Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Allow reuse within a shorter TTL",
+            "in": "query",
+            "name": "multi_use",
+            "required": false,
+            "schema": {
+              "default": false,
+              "description": "Allow reuse within a shorter TTL",
+              "title": "Multi Use",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "ttl_seconds",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 86400,
+                  "minimum": 60,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Ttl Seconds"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttachmentUrlResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get an attachment URL",
+        "tags": [
+          "messages"
+        ],
+        "description": "Returns a time-limited URL and instructions for downloading an attachment. Use the supplied method and headers when making the download request."
+      }
+    },
+    "/v1/onboarding/chat-route-pairs": {
+      "post": {
+        "operationId": "createChatRoutePair",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatRoutePairCreateRequest"
+              },
+              "example": {
+                "provider": "slack",
+                "route_name": "Example alerts",
+                "bot_api_key": "example-bot-token",
+                "channel_id": "C0123456789"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatRoutePairCreateResponse"
+                }
+              }
+            },
+            "description": "The endpoint and route were both reused."
+          },
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatRoutePairCreateResponse"
+                }
+              }
+            },
+            "description": "Created one or both resources."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create or reuse a chat route pair",
+        "tags": [
+          "onboarding"
+        ],
+        "description": "Returns 200 when both resources are reused and 201 when at least one resource is created."
+      }
+    },
+    "/v1/onboarding/https-route-pairs": {
+      "post": {
+        "operationId": "createHttpsRoutePair",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HttpsRoutePairCreateRequest"
+              },
+              "example": {
+                "route_name": "Example webhook",
+                "endpoint_url": "https://receiver.example.com/mailwebhook"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpsRoutePairCreateResponse"
+                }
+              }
+            },
+            "description": "The endpoint and route were both reused."
+          },
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpsRoutePairCreateResponse"
+                }
+              }
+            },
+            "description": "Created one or both resources."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create or reuse an HTTPS route pair",
+        "tags": [
+          "onboarding"
+        ],
+        "description": "Returns 200 when both resources are reused and 201 when at least one resource is created."
+      }
+    },
+    "/v1/project/api-key/reset": {
+      "post": {
+        "operationId": "resetApiKeys",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/ProjectApiKeyResetRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Payload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectApiKeyResetResponse"
+                }
+              }
+            },
+            "description": "Created a replacement key and disabled all previously enabled keys."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "auth.invalid_api_key",
+                    "details": {},
+                    "message": "Invalid or disabled API key"
+                  }
+                }
+              }
+            },
+            "description": "Missing, invalid, or disabled API key."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Reset project API keys",
+        "tags": [
+          "projects"
+        ],
+        "description": "Creates a replacement key and disables all previously enabled keys, including the calling key. Save the replacement secret from this response because it is returned only once."
+      }
+    },
+    "/v1/project/api-keys": {
+      "get": {
+        "operationId": "listApiKeys",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectApiKeyListResponse"
+                }
+              }
+            },
+            "description": "List project API keys without plaintext secrets."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "auth.invalid_api_key",
+                    "details": {},
+                    "message": "Invalid or disabled API key"
+                  }
+                }
+              }
+            },
+            "description": "Missing, invalid, or disabled API key."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List project API keys",
+        "tags": [
+          "projects"
+        ]
+      },
+      "post": {
+        "operationId": "createApiKey",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProjectApiKeyCreateRequest"
+              },
+              "example": {
+                "name": "Example automation"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectApiKeyCreateResponse"
+                }
+              }
+            },
+            "description": "Create an additional project API key and return its secret once."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "project_api_key.invalid_request",
+                    "details": {},
+                    "message": "name must not be empty"
+                  }
+                }
+              }
+            },
+            "description": "Invalid API key management request."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "auth.invalid_api_key",
+                    "details": {},
+                    "message": "Invalid or disabled API key"
+                  }
+                }
+              }
+            },
+            "description": "Missing, invalid, or disabled API key."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create a project API key",
+        "tags": [
+          "projects"
+        ],
+        "description": "Creates an additional key and returns its secret once. Existing enabled keys remain usable."
+      }
+    },
+    "/v1/project/api-keys/{api_key_id}": {
+      "delete": {
+        "operationId": "disableApiKey",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "api_key_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Api Key Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Disabled the project API key."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "auth.invalid_api_key",
+                    "details": {},
+                    "message": "Invalid or disabled API key"
+                  }
+                }
+              }
+            },
+            "description": "Missing, invalid, or disabled API key."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "project_api_key.not_found",
+                    "details": {},
+                    "message": "API key not found"
+                  }
+                }
+              }
+            },
+            "description": "API key was not found in the calling project."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Disable a project API key",
+        "tags": [
+          "projects"
+        ]
+      },
+      "patch": {
+        "operationId": "renameApiKey",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "api_key_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Api Key Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProjectApiKeyRenameRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectApiKeyResponse"
+                }
+              }
+            },
+            "description": "Rename a project API key."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "project_api_key.invalid_request",
+                    "details": {},
+                    "message": "name must not be empty"
+                  }
+                }
+              }
+            },
+            "description": "Invalid API key management request."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "auth.invalid_api_key",
+                    "details": {},
+                    "message": "Invalid or disabled API key"
+                  }
+                }
+              }
+            },
+            "description": "Missing, invalid, or disabled API key."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "project_api_key.not_found",
+                    "details": {},
+                    "message": "API key not found"
+                  }
+                }
+              }
+            },
+            "description": "API key was not found in the calling project."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Rename a project API key",
+        "tags": [
+          "projects"
+        ]
+      }
+    },
+    "/v1/project/signing-secret": {
+      "get": {
+        "operationId": "getSigningSecrets",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectSigningSecretResponse"
+                }
+              }
+            },
+            "description": "Return active and pending project signing-secret metadata."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "auth.invalid_api_key",
+                    "details": {},
+                    "message": "Invalid or disabled API key"
+                  }
+                }
+              }
+            },
+            "description": "Missing, invalid, or disabled API key."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "project_signing_secret.not_found",
+                    "details": {},
+                    "message": "Project signing secret not found"
+                  }
+                }
+              }
+            },
+            "description": "Project signing secret was not found."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get project signing-secret metadata",
+        "tags": [
+          "projects"
+        ],
+        "description": "Returns metadata for the active and pending signing secrets."
+      }
+    },
+    "/v1/project/signing-secret/activate": {
+      "post": {
+        "operationId": "activateSigningSecret",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectSigningSecretActivateResponse"
+                }
+              }
+            },
+            "description": "Activate the pending signing secret and update project routes."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "auth.invalid_api_key",
+                    "details": {},
+                    "message": "Invalid or disabled API key"
+                  }
+                }
+              }
+            },
+            "description": "Missing, invalid, or disabled API key."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "project_signing_secret.pending_not_found",
+                    "details": {},
+                    "message": "Pending signing-secret rotation not found"
+                  }
+                }
+              }
+            },
+            "description": "Pending signing-secret rotation was not found."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Activate the pending signing secret",
+        "tags": [
+          "projects"
+        ],
+        "description": "Activates the pending signing secret and updates project routes to use it."
+      }
+    },
+    "/v1/project/signing-secret/pending": {
+      "delete": {
+        "operationId": "discardPendingSigningSecret",
+        "responses": {
+          "204": {
+            "description": "Discarded the pending signing-secret rotation."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "auth.invalid_api_key",
+                    "details": {},
+                    "message": "Invalid or disabled API key"
+                  }
+                }
+              }
+            },
+            "description": "Missing, invalid, or disabled API key."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "project_signing_secret.pending_not_found",
+                    "details": {},
+                    "message": "Pending signing-secret rotation not found"
+                  }
+                }
+              }
+            },
+            "description": "Pending signing-secret rotation was not found."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Discard the pending signing secret",
+        "tags": [
+          "projects"
+        ]
+      }
+    },
+    "/v1/project/signing-secret/rotate": {
+      "post": {
+        "operationId": "rotateSigningSecret",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/ProjectSigningSecretRotateRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Payload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectSigningSecretRotateResponse"
+                }
+              }
+            },
+            "description": "Create a pending signing-secret rotation and return the secret once."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "project_signing_secret.invalid_request",
+                    "details": {},
+                    "message": "kid must not be empty"
+                  }
+                }
+              }
+            },
+            "description": "Invalid signing-secret rotation request."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "auth.invalid_api_key",
+                    "details": {},
+                    "message": "Invalid or disabled API key"
+                  }
+                }
+              }
+            },
+            "description": "Missing, invalid, or disabled API key."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "project_signing_secret.not_found",
+                    "details": {},
+                    "message": "Project signing secret not found"
+                  }
+                }
+              }
+            },
+            "description": "Active signing secret was not found."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "project_signing_secret.pending_exists",
+                    "details": {},
+                    "message": "Pending signing-secret rotation already exists"
+                  }
+                }
+              }
+            },
+            "description": "A pending signing-secret rotation already exists."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create a pending signing secret",
+        "tags": [
+          "projects"
+        ],
+        "description": "Creates a pending signing secret and returns its plaintext value once. Omit the key identifier to have MailWebhook generate one."
+      }
+    },
+    "/v1/routes": {
+      "get": {
+        "operationId": "listRoutes",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RouteOut"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List routes",
+        "tags": [
+          "routes"
+        ]
+      },
+      "post": {
+        "operationId": "createRoute",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RouteCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RouteOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create a route",
+        "tags": [
+          "routes"
+        ],
+        "description": "Omit the signing secret key identifier to use the active project signing secret."
+      }
+    },
+    "/v1/routes/{route_id}": {
+      "delete": {
+        "operationId": "deleteRoute",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "route_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Route Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete a route",
+        "tags": [
+          "routes"
+        ]
+      },
+      "get": {
+        "operationId": "getRoute",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "route_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Route Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RouteOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get a route",
+        "tags": [
+          "routes"
+        ]
+      },
+      "patch": {
+        "operationId": "updateRoute",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "route_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Route Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RouteUpdate"
+              },
+              "example": {
+                "enabled": false
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RouteOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update a route",
+        "tags": [
+          "routes"
+        ],
+        "description": "Send the fields you want to update."
+      }
+    }
+  },
+  "security": [
+    {
+      "ApiKeyAuth": []
+    }
+  ],
+  "servers": [
+    {
+      "description": "Production API",
+      "url": "https://app.mailwebhook.com"
+    }
+  ],
+  "tags": [
+    {
+      "name": "billing",
+      "description": "Billing plan and usage."
+    },
+    {
+      "name": "endpoints",
+      "description": "Webhook delivery destinations."
+    },
+    {
+      "name": "events",
+      "description": "Events, delivery attempts, and replays."
+    },
+    {
+      "name": "messages",
+      "description": "Message attachment URLs."
+    },
+    {
+      "name": "onboarding",
+      "description": "Provision a delivery endpoint and route together."
+    },
+    {
+      "name": "projects",
+      "description": "Project API keys and webhook signing secrets."
+    },
+    {
+      "name": "routes",
+      "description": "Routing rules and transformation pipelines."
+    }
+  ],
+  "x-mailwebhook-public-api": {
+    "operation_count": 27,
+    "scope_version": "2026-05-01"
+  }
+}
