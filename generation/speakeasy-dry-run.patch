@@ -1,0 +1,39 @@
+--- a/templates/templates/cli/opcmd.go.stmpl
++++ b/templates/templates/cli/opcmd.go.stmpl
+@@ -2,0 +3,6 @@
++{{- $dryRunStatus := "200" -}}
++{{- if and $op.Response (not ($op.Response.Responses.FindByCode "200")) -}}
++  {{- with $op.Response.FirstSuccessCodeSubResponse -}}
++    {{- $dryRunStatus = index .Code 0 -}}
++  {{- end -}}
++{{- end -}}
+@@ -42,0 +49,3 @@
++    {{- if ne $dryRunStatus "200"}}
++    parent.Annotations["mailwebhook_dry_run_status"] = "{{$dryRunStatus}}"
++    {{- end}}
+@@ -79,0 +89,3 @@
++            {{- if ne $dryRunStatus "200"}}
++            "mailwebhook_dry_run_status": "{{$dryRunStatus}}",
++            {{- end}}
+--- a/templates/templates/cli/auxiliary/internal/client/diagnostics.go.stmpl
++++ b/templates/templates/cli/auxiliary/internal/client/diagnostics.go.stmpl
+@@ -15,0 +16 @@
++	"strconv"
+@@ -847,0 +849,10 @@
++	// The SDK dispatches by status even when response decoding is skipped.
++	status := http.StatusOK
++	if c.Cmd != nil {
++		if code, err := strconv.Atoi(c.Cmd.Annotations["mailwebhook_dry_run_status"]); err == nil && code >= 200 && code < 300 {
++			status = code
++		}
++	}
++	if status == http.StatusNoContent || status == http.StatusResetContent {
++		return &http.Response{StatusCode: status, Status: fmt.Sprintf("%d %s", status, http.StatusText(status)), Body: http.NoBody, Request: req}, nil
++	}
+@@ -849,0 +861 @@
++		status = http.StatusOK
+@@ -854,2 +866,2 @@
+-		StatusCode: http.StatusOK,
+-		Status:     "200 OK",
++		StatusCode: status,
++		Status:     fmt.Sprintf("%d %s", status, http.StatusText(status)),

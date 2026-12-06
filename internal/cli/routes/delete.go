@@ -29,7 +29,8 @@ func initDeleteCmd(parent *cobra.Command) error {
 		Args:    flagutil.PositionalFlagArgs,
 		RunE:    runDeleteCmd,
 		Annotations: map[string]string{
-			"speakeasy_operation": "deleteRoute",
+			"speakeasy_operation":        "deleteRoute",
+			"mailwebhook_dry_run_status": "204",
 		},
 	}
 	flagutil.RegisterFlags(cmd, deleteCmdMeta)

@@ -24,7 +24,8 @@ func initDiscardPendingCmd(parent *cobra.Command) error {
 		RunE:    runDiscardPendingCmd,
 		Aliases: []string{"dp"},
 		Annotations: map[string]string{
-			"speakeasy_operation": "discardPendingSigningSecret",
+			"speakeasy_operation":        "discardPendingSigningSecret",
+			"mailwebhook_dry_run_status": "204",
 		},
 	}
 	parent.AddCommand(cmd)

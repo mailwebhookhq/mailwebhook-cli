@@ -16,6 +16,7 @@ import (
 	"net/url"
 	"reflect"
 	"sort"
+	"strconv"
 	"strings"
 
 	"github.com/spf13/cobra"
@@ -831,14 +832,25 @@ func (c *DryRunClient) Do(req *http.Request) (*http.Response, error) {
 		fmt.Fprintf(stderr, "[DRY-RUN] Network call skipped.\n")
 	}
 
+	// The SDK dispatches by status even when response decoding is skipped.
+	status := http.StatusOK
+	if c.Cmd != nil {
+		if code, err := strconv.Atoi(c.Cmd.Annotations["mailwebhook_dry_run_status"]); err == nil && code >= 200 && code < 300 {
+			status = code
+		}
+	}
+	if status == http.StatusNoContent || status == http.StatusResetContent {
+		return &http.Response{StatusCode: status, Status: fmt.Sprintf("%d %s", status, http.StatusText(status)), Body: http.NoBody, Request: req}, nil
+	}
 	contentType, syntheticBody := dryRunResponseShape(req.Header.Get("Accept"))
 	if isTokenExchange(req, bodyData) {
+		status = http.StatusOK
 		contentType = "application/json"
 		syntheticBody = []byte(`{"access_token":"[DRY-RUN]","token_type":"Bearer","expires_in":3600}`)
 	}
 	return &http.Response{
-		StatusCode: http.StatusOK,
-		Status:     "200 OK",
+		StatusCode: status,
+		Status:     fmt.Sprintf("%d %s", status, http.StatusText(status)),
 		Header:     http.Header{"Content-Type": []string{contentType}},
 		Body:       io.NopCloser(bytes.NewReader(syntheticBody)),
 		Request:    req,

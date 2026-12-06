@@ -32,7 +32,8 @@ func initCreateCmd(parent *cobra.Command) error {
 		Args:    cobra.NoArgs,
 		RunE:    runCreateCmd,
 		Annotations: map[string]string{
-			"speakeasy_operation": "createEndpoint",
+			"speakeasy_operation":        "createEndpoint",
+			"mailwebhook_dry_run_status": "201",
 		},
 	}
 	flagutil.RegisterFlags(cmd, createCmdMeta)

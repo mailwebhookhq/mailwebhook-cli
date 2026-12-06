@@ -26,7 +26,7 @@ make build
 bin/mailwebhook --help
 ```
 
-The Makefile selects Go 1.27.1. A normal build downloads public Go dependencies as needed. Generation also uses Bash, curl, tar, shasum and rsync.
+The Makefile selects Go 1.27.1. A normal build downloads public Go dependencies as needed. Generation also uses Bash, curl, tar, shasum, patch and rsync.
 
 ```sh
 make generate PHASE=3

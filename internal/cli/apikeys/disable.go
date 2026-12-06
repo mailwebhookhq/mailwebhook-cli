@@ -29,7 +29,8 @@ func initDisableCmd(parent *cobra.Command) error {
 		Args:    flagutil.PositionalFlagArgs,
 		RunE:    runDisableCmd,
 		Annotations: map[string]string{
-			"speakeasy_operation": "disableApiKey",
+			"speakeasy_operation":        "disableApiKey",
+			"mailwebhook_dry_run_status": "204",
 		},
 	}
 	flagutil.RegisterFlags(cmd, disableCmdMeta)
