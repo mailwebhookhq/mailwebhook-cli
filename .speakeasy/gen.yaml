@@ -23,3 +23,5 @@ cli:
   interactiveMode: false
   interactiveAuth: false
   agentEnvironmentDetection: false
+  enableCustomCodeRegions: true
+  retryMethodPolicy: safe-methods

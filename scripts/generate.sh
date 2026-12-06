@@ -43,6 +43,9 @@ go run -mod=readonly ./internal/generation "$phase" "$scratch/overlaid.yaml" gen
 output="$scratch/generated"
 mkdir -p "$output/.speakeasy"
 cp .speakeasy/gen.yaml "$output/.speakeasy/gen.yaml"
+# Speakeasy leaves its supported registration hook intact when it already exists.
+mkdir -p "$output/internal/cli/custom"
+cp internal/cli/custom/*.go "$output/internal/cli/custom/"
 "$scratch/tools/generate" -s "$scratch/openapi.json" -o "$output" -l cli \
     -license agpl-3.0-only -skip-compile -skip-versioning
 

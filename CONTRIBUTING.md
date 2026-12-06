@@ -36,4 +36,14 @@ go test ./internal/generation ./tests/contract
 
 The generation script downloads and verifies the Speakeasy v2.969.8 source archive. It applies the compatibility overlay in strict mode to the full contract, then reads `generation/commands.yaml` to select and name the operations for the requested phase. It compiles the result before updating generated files. `make check-generated` regenerates into temporary storage and reports source drift.
 
-Use a disposable checkout to generate and build phase 2 or 3. The phases expose 4, 18 and 27 API commands respectively. To change the checked-in candidate, regenerate the desired phase and review the generated changes together. Keep the Go source and generated notices together. The local generation command elects AGPL-3.0-only for the generated output. Confirm the distribution license before publishing that output.
+Use a disposable checkout to generate and build phase 2 or 3. The phases expose 4, 18 and 27 API commands respectively. To change the checked-in candidate, regenerate the desired phase and review the generated changes together. Keep the Go source and generated notices together. The generated code is licensed under AGPL-3.0-only.
+
+## CLI configuration
+
+Export `MW_API_KEY` in the shell or through your CI secret manager before making API requests. Use `MW_API_URL` to override the default endpoint `https://app.mailwebhook.com`. It must be an absolute HTTPS base URL without user information, a query, or a fragment. Explicit `--api-key-auth` and `--server-url` flags take precedence. Help and version work offline. The CLI declines redirects to a different origin and leaves retrying a write to the caller.
+
+## Test release candidates
+
+`make test` builds and tests the phase in `generation/active-phase`. `make test-candidate PHASE=2` and `make test-candidate PHASE=3` generate and test later phases in temporary public-only checkouts. Add the Go build tag `phase2` or `phase3` to test files for operations introduced in those phases.
+
+Run the executable HTTPS tests on Linux, where the harness can give the child process a trusted loopback certificate without modifying system trust. Run `make verify PHASE=N` before promoting a phase. This gate uses jq, checks regeneration, and requires a passing wire test named `TestOperation_<operationId>` in `tests/cli` for every operation in the phase.

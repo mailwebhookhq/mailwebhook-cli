@@ -159,8 +159,14 @@ func validateMappings(paths map[string]map[string]object, mappings []commandMapp
 	counts := [len(phaseOperationCounts)]int{}
 	for _, mapping := range mappings {
 		key := mapping.Method + " " + mapping.Path
-		if paths[mapping.Path][mapping.Method] == nil {
+		operation := paths[mapping.Path][mapping.Method]
+		if operation == nil {
 			return fmt.Errorf("unknown operation %s", key)
+		}
+		// Explicit retry policies override Speakeasy's safe-methods setting.
+		// A write may already have taken effect when its response is lost.
+		if _, hasRetries := operation["x-speakeasy-retries"]; hasRetries && mapping.Method != "get" {
+			return fmt.Errorf("%s must not enable an explicit retry policy", key)
 		}
 		if operations[key] {
 			return fmt.Errorf("duplicate operation mapping for %s", key)

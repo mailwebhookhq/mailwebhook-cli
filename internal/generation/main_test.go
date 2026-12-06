@@ -109,6 +109,39 @@ func TestInvalidMappings(t *testing.T) {
 	}
 }
 
+// TestWriteRetryPolicy rejects generation inputs that could replay a mutation.
+func TestWriteRetryPolicy(t *testing.T) {
+	spec, commands := inputs(t)
+	var document struct {
+		Paths map[string]map[string]object `json:"paths"`
+	}
+	if err := json.Unmarshal(spec, &document); err != nil {
+		t.Fatal(err)
+	}
+	for _, method := range []string{"post", "patch", "delete"} {
+		for path, methods := range document.Paths {
+			operation := methods[method]
+			if operation == nil {
+				continue
+			}
+			t.Run(method+" "+path, func(t *testing.T) {
+				operation["x-speakeasy-retries"] = json.RawMessage(`{"strategy":"backoff"}`)
+				defer delete(operation, "x-speakeasy-retries")
+				badSpec, err := json.Marshal(document)
+				if err != nil {
+					t.Fatal(err)
+				}
+				for _, phase := range []int{1, 2, 3} {
+					_, err = selectPhase(phase, badSpec, commands)
+					if err == nil || !strings.Contains(err.Error(), "must not enable an explicit retry policy") {
+						t.Errorf("phase %d accepted retryable write or failed for another reason: %v", phase, err)
+					}
+				}
+			})
+		}
+	}
+}
+
 // TestRunUsesYAMLInput exercises the selector entry point with the format
 // emitted by the standalone Speakeasy overlay command.
 func TestRunUsesYAMLInput(t *testing.T) {

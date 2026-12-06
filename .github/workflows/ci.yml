@@ -1,0 +1,34 @@
+name: CLI CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  active:
+    name: Checked-in phase
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version: '1.27.1'
+      - run: make check-generated
+      - run: make test
+
+  candidate:
+    name: Phase ${{ matrix.phase }} candidate
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        phase: [2, 3]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version: '1.27.1'
+      - run: make test-candidate PHASE=${{ matrix.phase }}

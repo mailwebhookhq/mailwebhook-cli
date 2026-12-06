@@ -8,6 +8,7 @@ import (
 	"context"
 	"fmt"
 	"github.com/mailwebhookhq/mailwebhook-cli/internal/cli/billing"
+	"github.com/mailwebhookhq/mailwebhook-cli/internal/cli/custom"
 	"github.com/mailwebhookhq/mailwebhook-cli/internal/cli/events"
 	"github.com/mailwebhookhq/mailwebhook-cli/internal/clierrors"
 	"github.com/mailwebhookhq/mailwebhook-cli/internal/config"
@@ -163,6 +164,8 @@ func NewRootCommand() (*cobra.Command, error) {
 	rootCmd.SetUsageTemplate(groupedUsageTemplate())
 
 	usage.MarkGenerated(rootCmd)
+
+	custom.Register(rootCmd)
 
 	// Cobra creates its default help and completion commands lazily inside Execute.
 	for _, cmd := range usage.InitDefaultCommands(rootCmd) {
