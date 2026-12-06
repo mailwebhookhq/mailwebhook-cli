@@ -116,7 +116,7 @@ jobs:
             exit 1
           fi
           go test -mod=readonly -count=1 ./tests/cli -run '^TestArchiveSmoke$' \
-            -cli-archive "${archives[0]}" -cli-archive-require-https
+            -cli-archive "$PWD/${archives[0]}" -cli-archive-require-https
 
   publish:
     name: Publish the tested archives

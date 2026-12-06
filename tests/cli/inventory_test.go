@@ -9,6 +9,19 @@ import (
 	"github.com/spf13/cobra"
 )
 
+// credentialOperations lists the public commands reserved for phase 3.
+var credentialOperations = map[string]string{
+	"api-keys create":                 "createApiKey",
+	"api-keys disable":                "disableApiKey",
+	"api-keys list":                   "listApiKeys",
+	"api-keys rename":                 "renameApiKey",
+	"api-keys reset":                  "resetApiKeys",
+	"signing-secrets activate":        "activateSigningSecret",
+	"signing-secrets discard-pending": "discardPendingSigningSecret",
+	"signing-secrets get":             "getSigningSecrets",
+	"signing-secrets rotate":          "rotateSigningSecret",
+}
+
 // TestCommandInventory checks operation IDs and executable command paths for each release phase.
 func TestCommandInventory(t *testing.T) {
 	root, err := cli.NewRootCommand()
@@ -43,17 +56,7 @@ func TestCommandInventory(t *testing.T) {
 		}
 	}
 	if phase >= 3 {
-		for path, id := range map[string]string{
-			"api-keys create":                 "createApiKey",
-			"api-keys disable":                "disableApiKey",
-			"api-keys list":                   "listApiKeys",
-			"api-keys rename":                 "renameApiKey",
-			"api-keys reset":                  "resetApiKeys",
-			"signing-secrets activate":        "activateSigningSecret",
-			"signing-secrets discard-pending": "discardPendingSigningSecret",
-			"signing-secrets get":             "getSigningSecrets",
-			"signing-secrets rotate":          "rotateSigningSecret",
-		} {
+		for path, id := range credentialOperations {
 			want[path] = id
 		}
 	}
@@ -134,8 +137,18 @@ func TestLaterPhaseCommandsFailLocally(t *testing.T) {
 		got := recorder.run(t, fixtureAPIKey, "events", "replay", "fixture-event", "-o", "json")
 		assertFailure(t, got, "unknown command")
 	}
-	got := recorder.run(t, fixtureAPIKey, "api-keys", "reset", "-o", "json")
-	assertFailure(t, got, "unknown command")
+	for path := range credentialOperations {
+		t.Run(path, func(t *testing.T) {
+			args := strings.Fields(path)
+			// Use valid positional IDs for the operations that would need one.
+			// A registered command must not pass by merely rejecting bad arguments.
+			if path == "api-keys disable" || path == "api-keys rename" {
+				args = append(args, "48a1f369-d355-48e4-8dd1-2e7ba0e6f4a8")
+			}
+			got := recorder.run(t, fixtureAPIKey, append(args, "-o", "json")...)
+			assertFailure(t, got, "unknown command")
+		})
+	}
 	if requests := recorder.requests(); len(requests) != 0 {
 		t.Fatalf("later-phase commands sent %d requests", len(requests))
 	}

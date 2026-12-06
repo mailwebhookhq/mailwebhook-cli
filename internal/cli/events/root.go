@@ -36,6 +36,10 @@ func InitEventsRoot(parent *cobra.Command) error {
 		return err
 	}
 
+	if err := initReplayCmd(EventsCmd); err != nil {
+		return err
+	}
+
 	parent.AddCommand(EventsCmd)
 	return nil
 }

@@ -19,7 +19,7 @@ go test tests/contract/public_test.go
 
 ## Generate and build the CLI
 
-The checked-in Go source is the phase 1 candidate. From a public checkout, run:
+The checked-in Go source is the 18-operation phase 2 candidate. From a public checkout, run:
 
 ```sh
 make build
@@ -29,14 +29,14 @@ bin/mailwebhook --help
 The Makefile selects Go 1.27.1. A normal build downloads public Go dependencies as needed. Generation also uses Bash, curl, tar, shasum and rsync.
 
 ```sh
-make generate PHASE=1
-make check-generated PHASE=1
+make generate PHASE=2
+make check-generated PHASE=2
 go test ./internal/generation ./tests/contract
 ```
 
 The generation script downloads and verifies the Speakeasy v2.969.8 source archive. It applies the compatibility overlay in strict mode to the full contract, then reads `generation/commands.yaml` to select and name the operations for the requested phase. It compiles the result before updating generated files. `make check-generated` regenerates into temporary storage and reports source drift.
 
-Use a disposable checkout to generate and build phase 2 or 3. The phases expose 4, 18 and 27 API commands respectively. To change the checked-in candidate, regenerate the desired phase and review the generated changes together. Keep the Go source and generated notices together. The generated code is licensed under AGPL-3.0-only.
+Use a disposable checkout to generate and build another phase. The phases expose 4, 18 and 27 API commands respectively. To change the checked-in candidate, regenerate the desired phase and review the generated changes together. Keep the Go source and generated notices together. The generated code is licensed under AGPL-3.0-only.
 
 ## CLI configuration
 
@@ -44,7 +44,7 @@ Export `MW_API_KEY` in the shell or through your CI secret manager before making
 
 ## Test release candidates
 
-`make test` builds and tests the phase in `generation/active-phase`. `make test-candidate PHASE=2` and `make test-candidate PHASE=3` generate and test later phases in temporary public-only checkouts. Add the Go build tag `phase2` or `phase3` to test files for operations introduced in those phases.
+`make test` builds and tests the phase in `generation/active-phase`. `make test-candidate PHASE=3` generates and tests phase 3 in a temporary public-only checkout. Add the Go build tag `phase2` or `phase3` to test files for operations introduced in those phases.
 
 Run the executable HTTPS tests on Linux, where the harness can give the child process a trusted loopback certificate without modifying system trust. Run `make verify PHASE=N` before promoting a phase. This gate uses jq, checks regeneration, and requires a passing wire test named `TestOperation_<operationId>` in `tests/cli` for every operation in the phase.
 
@@ -53,9 +53,9 @@ Run the executable HTTPS tests on Linux, where the harness can give the child pr
 Use GoReleaser v2.20.4 from a clean checkout. The release workflow uses the same pinned version.
 
 ```sh
-make verify PHASE=1
+make verify PHASE=2
 goreleaser release --snapshot --clean
-go test -count=1 ./tests/cli -run '^TestArchiveSmoke$' -cli-archive dist/mailwebhook_*_linux_amd64.tar.gz
+go test -count=1 ./tests/cli -run '^TestArchiveSmoke$' -cli-archive "$PWD"/dist/mailwebhook_*_linux_amd64.tar.gz
 ```
 
 Select the archive for the OS and architecture running the smoke test. The test checks the archive contents and executes the extracted binary. Linux uses a per-process trust anchor for the HTTPS read. The disposable macOS and Windows release runners trust a test certificate for the duration of that check and then remove it.

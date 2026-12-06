@@ -55,8 +55,15 @@ type SDK struct {
 	SDKVersion string
 	// Billing plan and usage.
 	Billing *Billing
+	// Webhook delivery destinations.
+	Endpoints *Endpoints
 	// Events, delivery attempts, and replays.
-	Events *Events
+	Events      *Events
+	Attachments *Attachments
+	// Provision a delivery endpoint and route together.
+	Onboarding *Onboarding
+	// Routing rules and transformation pipelines.
+	Routes *Routes
 
 	sdkConfiguration config.SDKConfiguration
 	hooks            *hooks.Hooks
@@ -154,7 +161,11 @@ func New(opts ...SDKOption) *SDK {
 	sdk.sdkConfiguration = sdk.hooks.SDKInit(sdk.sdkConfiguration)
 
 	sdk.Billing = newBilling(sdk, sdk.sdkConfiguration, sdk.hooks)
+	sdk.Endpoints = newEndpoints(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.Events = newEvents(sdk, sdk.sdkConfiguration, sdk.hooks)
+	sdk.Attachments = newAttachments(sdk, sdk.sdkConfiguration, sdk.hooks)
+	sdk.Onboarding = newOnboarding(sdk, sdk.sdkConfiguration, sdk.hooks)
+	sdk.Routes = newRoutes(sdk, sdk.sdkConfiguration, sdk.hooks)
 
 	return sdk
 }

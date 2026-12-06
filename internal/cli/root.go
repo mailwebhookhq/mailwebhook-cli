@@ -7,9 +7,13 @@ package cli
 import (
 	"context"
 	"fmt"
+	"github.com/mailwebhookhq/mailwebhook-cli/internal/cli/attachments"
 	"github.com/mailwebhookhq/mailwebhook-cli/internal/cli/billing"
 	"github.com/mailwebhookhq/mailwebhook-cli/internal/cli/custom"
+	"github.com/mailwebhookhq/mailwebhook-cli/internal/cli/endpoints"
 	"github.com/mailwebhookhq/mailwebhook-cli/internal/cli/events"
+	"github.com/mailwebhookhq/mailwebhook-cli/internal/cli/onboarding"
+	"github.com/mailwebhookhq/mailwebhook-cli/internal/cli/routes"
 	"github.com/mailwebhookhq/mailwebhook-cli/internal/clierrors"
 	"github.com/mailwebhookhq/mailwebhook-cli/internal/config"
 	"github.com/mailwebhookhq/mailwebhook-cli/internal/flagutil"
@@ -89,8 +93,20 @@ func NewRootCommand() (*cobra.Command, error) {
 	if err := billing.InitBillingRoot(rootCmd); err != nil {
 		return nil, fmt.Errorf("init billing: %w", err)
 	}
+	if err := endpoints.InitEndpointsRoot(rootCmd); err != nil {
+		return nil, fmt.Errorf("init endpoints: %w", err)
+	}
 	if err := events.InitEventsRoot(rootCmd); err != nil {
 		return nil, fmt.Errorf("init events: %w", err)
+	}
+	if err := attachments.InitAttachmentsRoot(rootCmd); err != nil {
+		return nil, fmt.Errorf("init attachments: %w", err)
+	}
+	if err := onboarding.InitOnboardingRoot(rootCmd); err != nil {
+		return nil, fmt.Errorf("init onboarding: %w", err)
+	}
+	if err := routes.InitRoutesRoot(rootCmd); err != nil {
+		return nil, fmt.Errorf("init routes: %w", err)
 	}
 	if err := initConfigureCmd(rootCmd); err != nil {
 		return nil, fmt.Errorf("init configure: %w", err)

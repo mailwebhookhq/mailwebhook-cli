@@ -14,57 +14,57 @@ import (
 type Context struct {
 }
 
-type LocType string
+type ValidationErrorLocType string
 
 const (
-	LocTypeStr     LocType = "str"
-	LocTypeInteger LocType = "integer"
-	LocTypeUnknown LocType = "Unknown"
+	ValidationErrorLocTypeStr     ValidationErrorLocType = "str"
+	ValidationErrorLocTypeInteger ValidationErrorLocType = "integer"
+	ValidationErrorLocTypeUnknown ValidationErrorLocType = "Unknown"
 )
 
-type Loc struct {
+type ValidationErrorLoc struct {
 	Str        *string         `queryParam:"inline" union:"member"`
 	Integer    *int64          `queryParam:"inline" union:"member"`
 	UnknownRaw json.RawMessage `json:"-" union:"unknown"`
 
-	Type LocType
+	Type ValidationErrorLocType
 }
 
-func CreateLocStr(str string) Loc {
-	typ := LocTypeStr
+func CreateValidationErrorLocStr(str string) ValidationErrorLoc {
+	typ := ValidationErrorLocTypeStr
 
-	return Loc{
+	return ValidationErrorLoc{
 		Str:  &str,
 		Type: typ,
 	}
 }
 
-func CreateLocInteger(integer int64) Loc {
-	typ := LocTypeInteger
+func CreateValidationErrorLocInteger(integer int64) ValidationErrorLoc {
+	typ := ValidationErrorLocTypeInteger
 
-	return Loc{
+	return ValidationErrorLoc{
 		Integer: &integer,
 		Type:    typ,
 	}
 }
 
-func CreateLocUnknown(raw json.RawMessage) Loc {
-	return Loc{
+func CreateValidationErrorLocUnknown(raw json.RawMessage) ValidationErrorLoc {
+	return ValidationErrorLoc{
 		UnknownRaw: raw,
-		Type:       LocTypeUnknown,
+		Type:       ValidationErrorLocTypeUnknown,
 	}
 }
 
-func (u Loc) GetUnknownRaw() json.RawMessage {
+func (u ValidationErrorLoc) GetUnknownRaw() json.RawMessage {
 	return u.UnknownRaw
 }
 
-func (u Loc) IsUnknown() bool {
-	return u.Type == LocTypeUnknown
+func (u ValidationErrorLoc) IsUnknown() bool {
+	return u.Type == ValidationErrorLocTypeUnknown
 }
 
-func (u *Loc) UnmarshalJSON(data []byte) error {
-	*u = Loc{}
+func (u *ValidationErrorLoc) UnmarshalJSON(data []byte) error {
+	*u = ValidationErrorLoc{}
 
 	var candidates []utils.UnionCandidate
 
@@ -72,7 +72,7 @@ func (u *Loc) UnmarshalJSON(data []byte) error {
 	var str string = ""
 	if err := utils.UnmarshalJSON(data, &str, "", true, nil); err == nil {
 		candidates = append(candidates, utils.UnionCandidate{
-			Type:  LocTypeStr,
+			Type:  ValidationErrorLocTypeStr,
 			Value: &str,
 		})
 	}
@@ -80,17 +80,17 @@ func (u *Loc) UnmarshalJSON(data []byte) error {
 	var integer int64 = int64(0)
 	if err := utils.UnmarshalJSON(data, &integer, "", true, nil); err == nil {
 		candidates = append(candidates, utils.UnionCandidate{
-			Type:  LocTypeInteger,
+			Type:  ValidationErrorLocTypeInteger,
 			Value: &integer,
 		})
 	}
 
 	if len(candidates) == 0 {
 		if !json.Valid(data) {
-			return fmt.Errorf("could not unmarshal `%s` into any supported union types for Loc", string(data))
+			return fmt.Errorf("could not unmarshal `%s` into any supported union types for ValidationErrorLoc", string(data))
 		}
 		u.UnknownRaw = json.RawMessage(data)
-		u.Type = LocTypeUnknown
+		u.Type = ValidationErrorLocTypeUnknown
 		return nil
 	}
 
@@ -98,30 +98,30 @@ func (u *Loc) UnmarshalJSON(data []byte) error {
 	best := utils.PickBestUnionCandidate(candidates, data)
 	if best == nil {
 		u.UnknownRaw = json.RawMessage(data)
-		u.Type = LocTypeUnknown
+		u.Type = ValidationErrorLocTypeUnknown
 		return nil
 	}
 
 	// Set the union type and value based on the best candidate
-	u.Type = best.Type.(LocType)
+	u.Type = best.Type.(ValidationErrorLocType)
 	switch best.Type {
-	case LocTypeStr:
+	case ValidationErrorLocTypeStr:
 		u.Str = best.Value.(*string)
 		return nil
-	case LocTypeInteger:
+	case ValidationErrorLocTypeInteger:
 		u.Integer = best.Value.(*int64)
 		return nil
 	}
 
 	if !json.Valid(data) {
-		return fmt.Errorf("could not unmarshal `%s` into any supported union types for Loc", string(data))
+		return fmt.Errorf("could not unmarshal `%s` into any supported union types for ValidationErrorLoc", string(data))
 	}
 	u.UnknownRaw = json.RawMessage(data)
-	u.Type = LocTypeUnknown
+	u.Type = ValidationErrorLocTypeUnknown
 	return nil
 }
 
-func (u Loc) MarshalJSON() ([]byte, error) {
+func (u ValidationErrorLoc) MarshalJSON() ([]byte, error) {
 	if u.Str != nil {
 		return utils.MarshalJSON(u.Str, "", true)
 	}
@@ -133,15 +133,15 @@ func (u Loc) MarshalJSON() ([]byte, error) {
 	if u.UnknownRaw != nil {
 		return json.RawMessage(u.UnknownRaw), nil
 	}
-	return nil, errors.New("could not marshal union type Loc: all fields are null")
+	return nil, errors.New("could not marshal union type ValidationErrorLoc: all fields are null")
 }
 
 type ValidationError struct {
-	Ctx   *Context `json:"ctx,omitzero"`
-	Input any      `json:"input,omitzero"`
-	Loc   []Loc    `json:"loc"`
-	Msg   string   `json:"msg"`
-	Type  string   `json:"type"`
+	Ctx   *Context             `json:"ctx,omitzero"`
+	Input any                  `json:"input,omitzero"`
+	Loc   []ValidationErrorLoc `json:"loc"`
+	Msg   string               `json:"msg"`
+	Type  string               `json:"type"`
 }
 
 func (v ValidationError) MarshalJSON() ([]byte, error) {
@@ -169,9 +169,9 @@ func (v *ValidationError) GetInput() any {
 	return v.Input
 }
 
-func (v *ValidationError) GetLoc() []Loc {
+func (v *ValidationError) GetLoc() []ValidationErrorLoc {
 	if v == nil {
-		return []Loc{}
+		return []ValidationErrorLoc{}
 	}
 	return v.Loc
 }

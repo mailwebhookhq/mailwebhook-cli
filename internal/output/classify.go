@@ -21,6 +21,7 @@ import (
 
 	"github.com/mailwebhookhq/mailwebhook-cli/internal/clierrors"
 	"github.com/mailwebhookhq/mailwebhook-cli/internal/flagutil"
+	"github.com/mailwebhookhq/mailwebhook-cli/internal/sdk/redact"
 	"github.com/mailwebhookhq/mailwebhook-cli/internal/sdk/sdkinternal/utils"
 )
 
@@ -276,7 +277,28 @@ func Classify(cmd *cobra.Command, err error) Classification {
 // from the response's request, or from the command when the error carries no
 // response.
 func redactErrorBody(cmd *cobra.Command, err error, body string) string {
-	return body
+	if body == "" {
+		return body
+	}
+	ctx := context.Background()
+	contentType := ""
+	for current := err; current != nil; current = errors.Unwrap(current) {
+		if res := extractHTTPResponse(current); res != nil {
+			contentType = res.Header.Get("Content-Type")
+			if res.Request != nil {
+				ctx = res.Request.Context()
+			}
+			break
+		}
+	}
+	if redact.Operation(ctx) == "" && cmd != nil {
+		operation := cmd.Annotations["speakeasy_sdk_operation"]
+		if operation == "" {
+			operation = cmd.Annotations["speakeasy_operation"]
+		}
+		ctx = redact.WithOperation(ctx, operation)
+	}
+	return string(redact.ResponseBody(ctx, contentType, []byte(body)))
 }
 
 // messageRedaction keeps a message taken from the error's own text from
