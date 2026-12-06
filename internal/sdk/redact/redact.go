@@ -514,7 +514,10 @@ func (g *graph) expand(roots []int) []int {
 }
 
 var operations = map[string]struct{ request, response *graph }{
+	"createApiKey":         {response: &graph{nodes: []node{{}, {fields: map[string]int{"api_key": 2}}, {fields: map[string]int{"created_at": 0, "disabled_at": 0, "disabled_by": 0, "disabled_reason": 0, "enabled": 0, "id": 0, "last_used_at": 0, "name": 0, "secret": 3}}, {sensitive: true}}, roots: []int{1}}},
 	"createChatRoutePair":  {request: &graph{nodes: []node{{}, {fields: map[string]int{"bot_api_key": 2, "channel_id": 0, "chat_id": 0, "enabled": 0, "endpoint_name": 0, "provider": 0, "route_name": 0, "rule": 0}}, {sensitive: true}}, roots: []int{1}}, response: &graph{nodes: []node{{}, {fields: map[string]int{"HttpMeta": 0, "detail": 2}}, {item: 3}, {fields: map[string]int{"ctx": 4, "input": 5, "loc": 0, "msg": 0, "type": 0}}, {sensitive: true}, {sensitive: true}}, roots: []int{1}}},
 	"createHttpsRoutePair": {request: &graph{nodes: []node{{}, {fields: map[string]int{"enabled": 0, "endpoint_headers": 2, "endpoint_url": 0, "pipeline": 0, "route_name": 0, "rule": 0, "timeout_s": 0}}, {sensitive: true}}, roots: []int{1}}, response: &graph{nodes: []node{{}, {fields: map[string]int{"HttpMeta": 0, "detail": 2}}, {item: 3}, {fields: map[string]int{"ctx": 4, "input": 5, "loc": 0, "msg": 0, "type": 0}}, {sensitive: true}, {sensitive: true}}, roots: []int{1}}},
 	"getAttachmentUrl":     {response: &graph{nodes: []node{{}, {fields: map[string]int{"expires_at": 0, "headers": 0, "method": 0, "url": 2}}, {sensitive: true}}, roots: []int{1}}},
+	"resetApiKeys":         {response: &graph{nodes: []node{{}, {fields: map[string]int{"api_key": 2}}, {fields: map[string]int{"id": 0, "name": 0, "secret": 3}}, {sensitive: true}}, roots: []int{1}}},
+	"rotateSigningSecret":  {response: &graph{nodes: []node{{}, {fields: map[string]int{"secret": 2, "signing_secret": 0}}, {sensitive: true}}, roots: []int{1}}},
 }

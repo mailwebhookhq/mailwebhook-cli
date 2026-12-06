@@ -109,11 +109,56 @@ func TestCommandInventory(t *testing.T) {
 			}
 		})
 	}
-	for _, path := range []string{"help", "version", "completion bash"} {
+	for _, path := range []string{"help", "version", "completion bash", "completion fish", "completion powershell", "completion zsh"} {
 		t.Run(path, func(t *testing.T) {
 			got := (invocation{args: strings.Fields(path)}).run(t)
 			if got.exit != 0 || got.stderr != "" || !strings.Contains(got.stdout, "mailwebhook") {
 				t.Fatalf("local command %q failed without credentials: %+v", path, got)
+			}
+		})
+	}
+}
+
+// TestDeliveryManagementFlags protects the published flag forms used by scripts.
+func TestDeliveryManagementFlags(t *testing.T) {
+	root, err := cli.NewRootCommand()
+	if err != nil {
+		t.Fatal(err)
+	}
+	phase := inventoryPhase(t, root)
+	for _, command := range []struct {
+		path  string
+		phase int
+		flags string
+	}{
+		{"events list", 1, "cursor limit route-id status"},
+		{"events get", 1, "event-id"},
+		{"events attempts", 1, "event-id"},
+		{"events replay", 2, "event-id"},
+		{"attachments url", 2, "attachment-id message-id multi-use ttl-seconds"},
+		{"endpoints create", 2, "body headers schema timeout-s url"},
+		{"endpoints get", 2, "endpoint-id"},
+		{"endpoints update", 2, "body endpoint-id headers schema timeout-s url"},
+		{"endpoints delete", 2, "endpoint-id"},
+		{"routes create", 2, "body enabled endpoint-id name pipeline rule schema signing-secret-kid"},
+		{"routes get", 2, "route-id"},
+		{"routes update", 2, "body enabled endpoint-id name pipeline route-id rule schema signing-secret-kid"},
+		{"routes delete", 2, "route-id"},
+		{"onboarding chat-route-pair", 2, "body bot-api-key channel-id chat-id enabled endpoint-name provider route-name rule schema"},
+		{"onboarding https-route-pair", 2, "body enabled endpoint-headers endpoint-url pipeline route-name rule schema timeout-s"},
+	} {
+		if phase < command.phase {
+			continue
+		}
+		t.Run(command.path, func(t *testing.T) {
+			cmd, remaining, err := root.Find(strings.Fields(command.path))
+			if err != nil || len(remaining) != 0 {
+				t.Fatalf("cannot find %s: %v", command.path, err)
+			}
+			for _, name := range strings.Fields(command.flags) {
+				if flag := cmd.LocalNonPersistentFlags().Lookup(name); flag == nil || flag.Hidden {
+					t.Errorf("published flag --%s is missing", name)
+				}
 			}
 		})
 	}

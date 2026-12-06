@@ -19,7 +19,7 @@ go test tests/contract/public_test.go
 
 ## Generate and build the CLI
 
-The checked-in Go source is the 18-operation phase 2 candidate. From a public checkout, run:
+The checked-in Go source includes all 27 operations in phase 3. From a public checkout, run the following commands.
 
 ```sh
 make build
@@ -29,8 +29,8 @@ bin/mailwebhook --help
 The Makefile selects Go 1.27.1. A normal build downloads public Go dependencies as needed. Generation also uses Bash, curl, tar, shasum and rsync.
 
 ```sh
-make generate PHASE=2
-make check-generated PHASE=2
+make generate PHASE=3
+make check-generated PHASE=3
 go test ./internal/generation ./tests/contract
 ```
 
@@ -44,7 +44,7 @@ Export `MW_API_KEY` in the shell or through your CI secret manager before making
 
 ## Test release candidates
 
-`make test` builds and tests the phase in `generation/active-phase`. `make test-candidate PHASE=3` generates and tests phase 3 in a temporary public-only checkout. Add the Go build tag `phase2` or `phase3` to test files for operations introduced in those phases.
+`make test` builds and tests the phase in `generation/active-phase`. Use `make test-candidate PHASE=2` to check compatibility with the earlier phase 2 command set in a temporary public-only checkout. Add the Go build tag `phase2` or `phase3` to test files for operations introduced in those phases.
 
 Run the executable HTTPS tests on Linux, where the harness can give the child process a trusted loopback certificate without modifying system trust. Run `make verify PHASE=N` before promoting a phase. This gate uses jq, checks regeneration, and requires a passing wire test named `TestOperation_<operationId>` in `tests/cli` for every operation in the phase.
 
@@ -53,7 +53,7 @@ Run the executable HTTPS tests on Linux, where the harness can give the child pr
 Use GoReleaser v2.20.4 from a clean checkout. The release workflow uses the same pinned version.
 
 ```sh
-make verify PHASE=2
+make verify PHASE=3
 goreleaser release --snapshot --clean
 go test -count=1 ./tests/cli -run '^TestArchiveSmoke$' -cli-archive "$PWD"/dist/mailwebhook_*_linux_amd64.tar.gz
 ```

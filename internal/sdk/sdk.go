@@ -61,7 +61,9 @@ type SDK struct {
 	Events      *Events
 	Attachments *Attachments
 	// Provision a delivery endpoint and route together.
-	Onboarding *Onboarding
+	Onboarding     *Onboarding
+	APIKeys        *APIKeys
+	SigningSecrets *SigningSecrets
 	// Routing rules and transformation pipelines.
 	Routes *Routes
 
@@ -165,6 +167,8 @@ func New(opts ...SDKOption) *SDK {
 	sdk.Events = newEvents(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.Attachments = newAttachments(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.Onboarding = newOnboarding(sdk, sdk.sdkConfiguration, sdk.hooks)
+	sdk.APIKeys = newAPIKeys(sdk, sdk.sdkConfiguration, sdk.hooks)
+	sdk.SigningSecrets = newSigningSecrets(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.Routes = newRoutes(sdk, sdk.sdkConfiguration, sdk.hooks)
 
 	return sdk

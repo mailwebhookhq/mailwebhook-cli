@@ -1,6 +1,6 @@
 # MailWebhook CLI
 
-`mailwebhook` is the command-line client for the MailWebhook public API. Use it to inspect and replay events, manage routes and endpoints, set up HTTPS and chat integrations, request attachment URLs, and check your project's billing plan.
+`mailwebhook` is the command-line client for all 27 MailWebhook public API operations. Use it to inspect and replay events, manage routes and endpoints, set up HTTPS and chat integrations, request attachment URLs, check your project's billing plan, and manage API keys and webhook signing secrets.
 
 ## Install
 
@@ -74,6 +74,52 @@ mailwebhook attachments url MESSAGE_ID ATTACHMENT_ID --ttl-seconds 300 -o json
 ```
 
 The JSON response contains `url` and `expires_at`, plus any supplied `method` and `headers`. To download the attachment, use the URL before it expires and follow the returned method and headers. URLs are single-use by default. Pass `--multi-use` to request reuse and an integer from 60 through 86400 for `--ttl-seconds` to request a TTL. Treat the signed URL and any download credentials as secrets and keep the response out of logs.
+
+## Manage project API keys
+
+List key metadata to find each key's `id` and `enabled` state. Create an additional key with its own label, or rename an existing key by ID.
+
+```sh
+mailwebhook api-keys list -o json
+mailwebhook api-keys create --name 'New automation key' -o json
+mailwebhook api-keys rename API_KEY_ID --name 'Delivery automation' -o json
+```
+
+Creation leaves existing enabled keys usable and returns the new key's one-time `api_key.secret`. Keep stdout out of logs and save the value directly to a secret manager. Set `MW_API_KEY` from the saved value and verify it with `mailwebhook events list --limit 1 -o json` before switching your automation to it. Once callers have moved off an old key, disable that key by its ID.
+
+```sh
+mailwebhook api-keys disable OLD_API_KEY_ID
+```
+
+Use reset only when you intend to disable every previously enabled key, including the calling key. Save the one-time `api_key.secret` from the response and update your clients with the replacement.
+
+```sh
+mailwebhook api-keys reset --request '{"api_key_name":"replacement"}' -o json
+```
+
+If the reset response is lost, the calling key may already be disabled and the replacement secret is unrecoverable. Use `api-keys list` with a valid project credential to inspect the key state before deciding whether to reset again. If you have no valid credential, contact the project administrator for recovery.
+
+## Rotate a webhook signing secret
+
+Inspect the current metadata, then create a pending signing secret. Omit `--request` to have MailWebhook generate the key identifier.
+
+```sh
+mailwebhook signing-secrets get -o json
+mailwebhook signing-secrets rotate --request '{"kid":"next"}' -o json
+```
+
+Store the one-time `secret` securely and configure the receiving systems to verify with the pending key identifier before activation. Activate separately once your receivers are ready. The activation response includes the activated metadata, `retired_kid`, and `updated_route_count`.
+
+```sh
+mailwebhook signing-secrets activate -o json
+mailwebhook signing-secrets get -o json
+```
+
+If rotation is interrupted, use `signing-secrets get` to inspect the pending metadata before trying again. `get` returns metadata only. If a pending rotation exists and you cannot use it, discard it before requesting a new rotation. Discarding a pending rotation leaves the active secret in use.
+
+```sh
+mailwebhook signing-secrets discard-pending
+```
 
 ## Source and licenses
 
