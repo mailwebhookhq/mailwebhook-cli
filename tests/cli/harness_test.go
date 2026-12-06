@@ -3,6 +3,7 @@ package cli_test
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"encoding/pem"
 	"errors"
 	"flag"
@@ -13,6 +14,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"reflect"
 	"runtime"
 	"sync"
 	"testing"
@@ -186,4 +188,38 @@ func (recorder *httpsRecorder) requests() []recordedRequest {
 func (recorder *httpsRecorder) run(t *testing.T, key string, args ...string) cliResult {
 	t.Helper()
 	return invocation{apiURL: recorder.server.URL, apiKey: key, cert: recorder.certFile, args: args}.run(t)
+}
+
+// requireGET checks one authenticated, bodyless GET and the exact decoded query.
+func requireGET(t *testing.T, requests []recordedRequest, path string, query url.Values) {
+	t.Helper()
+	if len(requests) != 1 {
+		t.Fatalf("want one request to %s, got %d", path, len(requests))
+	}
+	request := requests[0]
+	if request.method != http.MethodGet || request.path != path || request.body != "" || !reflect.DeepEqual(request.query, query) {
+		t.Errorf("want bodyless GET %s with query %v, got %s %s with query %v and body %q",
+			path, query, request.method, request.path, request.query, request.body)
+	}
+	if keys := request.headers.Values("X-API-Key"); len(keys) != 1 || keys[0] != fixtureAPIKey {
+		t.Error("want exactly one fixture API key on the request")
+	}
+}
+
+// requireJSONResponse compares the full CLI payload while allowing JSON whitespace and key ordering.
+func requireJSONResponse(t *testing.T, result cliResult, fixture string) {
+	t.Helper()
+	if result.exit != 0 || result.stderr != "" {
+		t.Fatalf("want successful JSON response, got %+v", result)
+	}
+	var actual, expected any
+	if err := json.Unmarshal([]byte(result.stdout), &actual); err != nil {
+		t.Fatalf("decode stdout: %v", err)
+	}
+	if err := json.Unmarshal([]byte(fixture), &expected); err != nil {
+		t.Fatalf("decode test fixture: %v", err)
+	}
+	if !reflect.DeepEqual(actual, expected) {
+		t.Errorf("stdout = %s, want %s", result.stdout, fixture)
+	}
 }

@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/url"
-	"reflect"
 	"testing"
 )
 
@@ -22,8 +21,8 @@ func TestOperation_listEvents(t *testing.T) {
 			writeJSON(w, http.StatusOK, emptyPage)
 		})
 		got := recorder.run(t, fixtureAPIKey, "events", "list", "-o", "json")
-		requireEventJSON(t, got, emptyPage)
-		requireEventGET(t, recorder.requests(), "/v1/events", url.Values{})
+		requireJSONResponse(t, got, emptyPage)
+		requireGET(t, recorder.requests(), "/v1/events", url.Values{})
 	})
 
 	t.Run("all filters and next cursor", func(t *testing.T) {
@@ -41,8 +40,8 @@ func TestOperation_listEvents(t *testing.T) {
 		})
 		args := []string{"events", "list", "--status", "failed", "--route-id", routeFilter, "--limit", "1", "-o", "json"}
 		first := recorder.run(t, fixtureAPIKey, append(args, "--cursor", startCursor)...)
-		requireEventJSON(t, first, firstPage)
-		requireEventGET(t, recorder.requests(), "/v1/events", url.Values{
+		requireJSONResponse(t, first, firstPage)
+		requireGET(t, recorder.requests(), "/v1/events", url.Values{
 			"status": {"failed"}, "route_id": {routeFilter}, "limit": {"1"}, "cursor": {startCursor},
 		})
 
@@ -53,12 +52,12 @@ func TestOperation_listEvents(t *testing.T) {
 			t.Fatal(err)
 		}
 		second := recorder.run(t, fixtureAPIKey, append(args, "--cursor", page.NextCursor)...)
-		requireEventJSON(t, second, emptyPage)
+		requireJSONResponse(t, second, emptyPage)
 		requests := recorder.requests()
 		if len(requests) != 2 {
 			t.Fatalf("want exactly two user-invoked page requests, got %d", len(requests))
 		}
-		requireEventGET(t, requests[1:], "/v1/events", url.Values{
+		requireGET(t, requests[1:], "/v1/events", url.Values{
 			"status": {"failed"}, "route_id": {routeFilter}, "limit": {"1"}, "cursor": {nextCursor},
 		})
 	})
@@ -74,8 +73,8 @@ func TestOperation_listEvents(t *testing.T) {
 			writeJSON(w, http.StatusOK, emptyPage)
 		})
 		got := recorder.run(t, fixtureAPIKey, "events", "list", "--limit", "200", "-o", "json")
-		requireEventJSON(t, got, emptyPage)
-		requireEventGET(t, recorder.requests(), "/v1/events", url.Values{"limit": {"200"}})
+		requireJSONResponse(t, got, emptyPage)
+		requireGET(t, recorder.requests(), "/v1/events", url.Values{"limit": {"200"}})
 		for i, invalid := range []string{"0", "201"} {
 			got := recorder.run(t, fixtureAPIKey, "events", "list", "--limit", invalid, "-o", "json")
 			assertFailure(t, got, "Limit must be between 1 and 200")
@@ -83,7 +82,7 @@ func TestOperation_listEvents(t *testing.T) {
 			if len(requests) != i+2 {
 				t.Fatalf("want one request for invalid limit %s, got %d total requests", invalid, len(requests))
 			}
-			requireEventGET(t, requests[i+1:], "/v1/events", url.Values{"limit": {invalid}})
+			requireGET(t, requests[i+1:], "/v1/events", url.Values{"limit": {invalid}})
 		}
 	})
 }
@@ -102,8 +101,8 @@ func TestOperation_getEvent(t *testing.T) {
 		writeJSON(w, http.StatusOK, response)
 	})
 	got := recorder.run(t, fixtureAPIKey, "events", "get", eventPathID, "-o", "json")
-	requireEventJSON(t, got, response)
-	requireEventGET(t, recorder.requests(), "/v1/events/"+eventPathID, url.Values{})
+	requireJSONResponse(t, got, response)
+	requireGET(t, recorder.requests(), "/v1/events/"+eventPathID, url.Values{})
 }
 
 // TestOperation_listEventAttempts checks the bare array and preserves delivery order.
@@ -123,42 +122,8 @@ func TestOperation_listEventAttempts(t *testing.T) {
 				writeJSON(w, http.StatusOK, test.response)
 			})
 			got := recorder.run(t, fixtureAPIKey, "events", "attempts", eventPathID, "-o", "json")
-			requireEventJSON(t, got, test.response)
-			requireEventGET(t, recorder.requests(), "/v1/events/"+eventPathID+"/attempts", url.Values{})
+			requireJSONResponse(t, got, test.response)
+			requireGET(t, recorder.requests(), "/v1/events/"+eventPathID+"/attempts", url.Values{})
 		})
-	}
-}
-
-// requireEventGET checks one authenticated, bodyless GET and the exact decoded query.
-func requireEventGET(t *testing.T, requests []recordedRequest, path string, query url.Values) {
-	t.Helper()
-	if len(requests) != 1 {
-		t.Fatalf("want one request to %s, got %d", path, len(requests))
-	}
-	request := requests[0]
-	if request.method != http.MethodGet || request.path != path || request.body != "" || !reflect.DeepEqual(request.query, query) {
-		t.Errorf("want bodyless GET %s with query %v, got %s %s with query %v and body %q",
-			path, query, request.method, request.path, request.query, request.body)
-	}
-	if keys := request.headers.Values("X-API-Key"); len(keys) != 1 || keys[0] != fixtureAPIKey {
-		t.Error("want exactly one fixture API key on the request")
-	}
-}
-
-// requireEventJSON compares the full CLI payload while allowing JSON whitespace and key ordering.
-func requireEventJSON(t *testing.T, result cliResult, fixture string) {
-	t.Helper()
-	if result.exit != 0 || result.stderr != "" {
-		t.Fatalf("want successful JSON response, got %+v", result)
-	}
-	var actual, expected any
-	if err := json.Unmarshal([]byte(result.stdout), &actual); err != nil {
-		t.Fatalf("decode stdout: %v", err)
-	}
-	if err := json.Unmarshal([]byte(fixture), &expected); err != nil {
-		t.Fatalf("decode test fixture: %v", err)
-	}
-	if !reflect.DeepEqual(actual, expected) {
-		t.Errorf("stdout = %s, want %s", result.stdout, fixture)
 	}
 }
