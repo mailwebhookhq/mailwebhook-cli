@@ -19,6 +19,7 @@ import (
 // commands and usage inspection can run without a project key.
 func Register(root *cobra.Command) {
 	root.Long += "\nSet MW_API_KEY for authentication. Set MW_API_URL to override the HTTPS API URL."
+	registerAttachmentPositionals(root)
 	preRun := root.PersistentPreRunE
 	root.PersistentPreRunE = func(cmd *cobra.Command, args []string) error {
 		if err := preRun(cmd, args); err != nil {
