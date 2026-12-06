@@ -30,3 +30,41 @@ actions:
   - target: "$.paths['/v1/project/signing-secret/rotate'].post.requestBody.content['application/json'].schema"
     update:
       x-speakeasy-type-override: any
+  # Mask onboarding credentials in diagnostic previews before logging a request.
+  - target: "$.components.schemas.ChatRoutePairCreateRequest.properties.bot_api_key"
+    update:
+      x-speakeasy-param-sensitive: true
+  - target: "$.components.schemas.HttpsRoutePairCreateRequest.properties.endpoint_headers"
+    update:
+      x-speakeasy-param-sensitive: true
+  # Validation input can echo a single credential or the whole request. Use the
+  # same public error shape, with sensitive input and context for onboarding only.
+  - target: "$.components.schemas"
+    update:
+      OnboardingHTTPValidationError:
+        type: object
+        properties:
+          detail:
+            type: array
+            items:
+              type: object
+              required: [loc, msg, type]
+              properties:
+                loc:
+                  type: array
+                  items:
+                    anyOf:
+                      - type: string
+                      - type: integer
+                msg:
+                  type: string
+                type:
+                  type: string
+                input:
+                  x-speakeasy-param-sensitive: true
+                ctx:
+                  type: object
+                  x-speakeasy-param-sensitive: true
+  - target: "$.paths['/v1/onboarding/chat-route-pairs','/v1/onboarding/https-route-pairs'].post.responses['422'].content['application/json'].schema"
+    update:
+      $ref: '#/components/schemas/OnboardingHTTPValidationError'
