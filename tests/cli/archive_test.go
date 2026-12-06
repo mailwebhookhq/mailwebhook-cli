@@ -229,10 +229,11 @@ func trustArchiveFixture(t *testing.T, rootDER []byte) string {
 		return path
 	case "darwin":
 		const keychain = "/Library/Keychains/System.keychain"
-		runTrustCommand(t, "sudo", "/usr/bin/security", "add-trusted-cert", "-d", "-r", "trustRoot", "-p", "ssl", "-k", keychain, path)
+		runTrustCommand(t, "sudo", "-n", "/usr/bin/security", "add-trusted-cert", "-d", "-r", "trustRoot", "-p", "ssl", "-k", keychain, path)
 		t.Cleanup(func() {
-			checkTrustCommand(t, "sudo", "/usr/bin/security", "remove-trusted-cert", "-d", path)
-			checkTrustCommand(t, "sudo", "/usr/bin/security", "delete-certificate", "-Z", fingerprint, keychain)
+			// Delete the fixture anchor directly. Removing admin trust settings
+			// separately can open an authorization dialog on a headless runner.
+			checkTrustCommand(t, "sudo", "-n", "/usr/bin/security", "delete-certificate", "-Z", fingerprint, keychain)
 		})
 	case "windows":
 		path = filepath.Join(dir, "archive-ca.cer")
@@ -252,7 +253,10 @@ func checkTrustCommand(t *testing.T, name string, args ...string) bool {
 	t.Helper()
 	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
 	defer cancel()
-	output, err := exec.CommandContext(ctx, name, args...).CombinedOutput()
+	cmd := exec.CommandContext(ctx, name, args...)
+	// An OS tool started by sudo can keep output pipes open after cancellation.
+	cmd.WaitDelay = 2 * time.Second
+	output, err := cmd.CombinedOutput()
 	if err != nil {
 		t.Errorf("%s %v: %v\n%s", name, args, err, output)
 	}
