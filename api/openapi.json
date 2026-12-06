@@ -2861,7 +2861,7 @@
         "tags": [
           "projects"
         ],
-        "description": "Returns metadata for the active and pending signing secrets."
+        "description": "Returns the active and pending signing-secret metadata. Each entry is null when that signing secret is absent. Plaintext secrets are available only in the response that creates them."
       }
     },
     "/v1/project/signing-secret/activate": {
@@ -2921,7 +2921,7 @@
         "tags": [
           "projects"
         ],
-        "description": "Activates the pending signing secret and updates project routes to use it."
+        "description": "Activates the pending signing secret and updates project routes to use it. Returns the activated secret's metadata, the retired key identifier if there was one, and the number of routes updated."
       }
     },
     "/v1/project/signing-secret/pending": {
@@ -2973,7 +2973,8 @@
         "summary": "Discard the pending signing secret",
         "tags": [
           "projects"
-        ]
+        ],
+        "description": "Discards the pending signing-secret rotation. The active signing secret continues to sign deliveries."
       }
     },
     "/v1/project/signing-secret/rotate": {
@@ -3078,7 +3079,7 @@
         "tags": [
           "projects"
         ],
-        "description": "Creates a pending signing secret and returns its plaintext value once. Omit the key identifier to have MailWebhook generate one."
+        "description": "Creates a pending signing secret. Save the plaintext secret securely because it is returned only once. Omit the key identifier to have MailWebhook generate one. Activation requires a separate request. If the rotation response is lost, inspect pending metadata before requesting another rotation."
       }
     },
     "/v1/routes": {

@@ -29,6 +29,8 @@ func TestWriteOutcomeHook(t *testing.T) {
 		{name: "read operation", operation: "listEvents", err: io.EOF},
 		{name: "reset response lost", operation: "resetApiKeys", err: io.EOF, want: "API key reset outcome is unknown"},
 		{name: "reset rejected", operation: "resetApiKeys", response: rejected},
+		{name: "rotation response lost", operation: "rotateSigningSecret", err: io.EOF, want: "signing secret rotation outcome is unknown"},
+		{name: "rotation rejected", operation: "rotateSigningSecret", response: rejected},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			ctx := AfterErrorContext{HookContext: HookContext{OperationID: test.operation}}

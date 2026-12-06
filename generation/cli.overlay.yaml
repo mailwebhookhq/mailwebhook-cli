@@ -38,7 +38,7 @@ actions:
     update:
       x-speakeasy-param-sensitive: true
   # Preserve credentials in successful output and mask them in diagnostics.
-  - target: "$.components.schemas['ProjectApiKeyCreatedOut','ProjectApiKeyResetOut'].properties.secret"
+  - target: "$.components.schemas['ProjectApiKeyCreatedOut','ProjectApiKeyResetOut','ProjectSigningSecretRotateResponse'].properties.secret"
     update:
       x-speakeasy-param-sensitive: true
   # Whole-body JSON must distinguish omitted input from null and an empty object.

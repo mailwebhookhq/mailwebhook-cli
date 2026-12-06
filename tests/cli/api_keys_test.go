@@ -54,8 +54,8 @@ func TestOperation_createApiKey(t *testing.T) {
 		recorder := newHTTPSRecorder(t, func(w http.ResponseWriter, _ *http.Request) {
 			writeJSON(w, http.StatusCreated, createdKey)
 		})
-		got := runWithUnchangedAPIKeyConfig(t, recorder, nil, "api-keys", "create", "--name", "Automation", "--debug", "-o", "json")
-		requireOneTimeKeyOutput(t, got, createdKey, apiKeyCreateValue)
+		got := runWithUnchangedCredentialConfig(t, recorder, nil, "api-keys", "create", "--name", "Automation", "--debug", "-o", "json")
+		requireOneTimeSecretOutput(t, got, createdKey, apiKeyCreateValue)
 		requireMutationRequest(t, recorder.requests(), http.MethodPost, apiKeysPath, body)
 	})
 	t.Run("secret omitted from an error response", func(t *testing.T) {
@@ -64,7 +64,7 @@ func TestOperation_createApiKey(t *testing.T) {
 			// A failed response carrying part of the success payload must still be safe to print.
 			writeJSON(w, http.StatusInternalServerError, `{"error":{"message":"`+message+`"},`+createdKey[1:])
 		})
-		got := runWithUnchangedAPIKeyConfig(t, recorder, nil, "api-keys", "create", "--name", "Automation", "-o", "json")
+		got := runWithUnchangedCredentialConfig(t, recorder, nil, "api-keys", "create", "--name", "Automation", "-o", "json")
 		assertFailure(t, got, message)
 		if strings.Contains(got.stderr, apiKeyCreateValue) {
 			t.Error("creation error leaked the one-time key")
@@ -129,8 +129,8 @@ func TestOperation_resetApiKeys(t *testing.T) {
 				writeJSON(w, http.StatusOK, expected)
 			})
 			args := append([]string{"api-keys", "reset", "--debug", "-o", "json"}, test.flags...)
-			got := runWithUnchangedAPIKeyConfig(t, recorder, test.input, args...)
-			requireOneTimeKeyOutput(t, got, expected, apiKeyResetValue)
+			got := runWithUnchangedCredentialConfig(t, recorder, test.input, args...)
+			requireOneTimeSecretOutput(t, got, expected, apiKeyResetValue)
 			requests := recorder.requests()
 			requireMutationRequest(t, requests, http.MethodPost, apiKeyResetPath, test.body)
 			if test.body == "" && requests[0].headers.Get("Content-Type") != "" {
@@ -143,7 +143,7 @@ func TestOperation_resetApiKeys(t *testing.T) {
 		recorder := newHTTPSRecorder(t, func(w http.ResponseWriter, _ *http.Request) {
 			writeJSON(w, http.StatusInternalServerError, `{"error":{"message":"`+message+`"},`+resetKey[1:])
 		})
-		got := runWithUnchangedAPIKeyConfig(t, recorder, nil, "api-keys", "reset", "--request", named, "-o", "json")
+		got := runWithUnchangedCredentialConfig(t, recorder, nil, "api-keys", "reset", "--request", named, "-o", "json")
 		assertFailure(t, got, message)
 		if strings.Contains(got.stderr, apiKeyResetValue) {
 			t.Error("reset error leaked the one-time key")
@@ -159,7 +159,7 @@ func TestOperation_resetApiKeys(t *testing.T) {
 			}
 			_ = conn.Close()
 		})
-		got := runWithUnchangedAPIKeyConfig(t, recorder, nil, "api-keys", "reset", "--request", named, "-o", "json")
+		got := runWithUnchangedCredentialConfig(t, recorder, nil, "api-keys", "reset", "--request", named, "-o", "json")
 		requireMutationRequest(t, recorder.requests(), http.MethodPost, apiKeyResetPath, named)
 		assertFailure(t, got, "API key reset outcome is unknown")
 		if !strings.Contains(got.stderr, "calling key may already be disabled") || !strings.Contains(got.stderr, "secret cannot be recovered") {
@@ -183,8 +183,8 @@ func TestAPIKeyHelp(t *testing.T) {
 	}
 }
 
-// requireOneTimeKeyOutput checks that debug output masks the key and stdout preserves it.
-func requireOneTimeKeyOutput(t *testing.T, got cliResult, response, secret string) {
+// requireOneTimeSecretOutput checks that debug output masks the secret and stdout preserves it.
+func requireOneTimeSecretOutput(t *testing.T, got cliResult, response, secret string) {
 	t.Helper()
 	if strings.Contains(got.stderr, secret) || strings.Contains(got.stderr, fixtureAPIKey) {
 		t.Error("debug diagnostics leaked a credential")
@@ -197,8 +197,8 @@ func requireOneTimeKeyOutput(t *testing.T, got cliResult, response, secret strin
 	requireJSONResponse(t, got, response)
 }
 
-// runWithUnchangedAPIKeyConfig supplies a synthetic saved credential and checks for writes to CLI state.
-func runWithUnchangedAPIKeyConfig(t *testing.T, recorder *httpsRecorder, input io.Reader, args ...string) cliResult {
+// runWithUnchangedCredentialConfig supplies a synthetic saved credential and checks for writes to CLI state.
+func runWithUnchangedCredentialConfig(t *testing.T, recorder *httpsRecorder, input io.Reader, args ...string) cliResult {
 	t.Helper()
 	home := t.TempDir()
 	dir := filepath.Join(home, ".config", "mailwebhook")

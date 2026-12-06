@@ -27,6 +27,8 @@ func (writeOutcomeHook) AfterError(ctx AfterErrorContext, response *http.Respons
 		return nil, fmt.Errorf("replay outcome is unknown (%w). Check delivery with mailwebhook events attempts EVENT_ID before retrying", err)
 	case "resetApiKeys":
 		return nil, fmt.Errorf("API key reset outcome is unknown (%w). The calling key may already be disabled. A lost replacement secret cannot be recovered", err)
+	case "rotateSigningSecret":
+		return nil, fmt.Errorf("signing secret rotation outcome is unknown (%w). Inspect pending metadata with mailwebhook signing-secrets get before trying again. A lost signing secret cannot be recovered", err)
 	}
 	return response, err
 }
