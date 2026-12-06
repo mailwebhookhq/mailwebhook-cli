@@ -2525,7 +2525,7 @@
         "tags": [
           "projects"
         ],
-        "description": "Creates a replacement key and disables all previously enabled keys, including the calling key. Save the replacement secret from this response because it is returned only once."
+        "description": "Creates a replacement key and disables all previously enabled keys, including the calling key. Save the replacement secret securely from this response because it is returned only once. If the response is lost, the reset may have succeeded and the replacement secret cannot be retrieved. Check the project's key state before requesting another reset."
       }
     },
     "/v1/project/api-keys": {
@@ -2570,7 +2570,8 @@
         "summary": "List project API keys",
         "tags": [
           "projects"
-        ]
+        ],
+        "description": "Returns project API key metadata, including each key's ID, label, and enabled state. Plaintext secrets are excluded."
       },
       "post": {
         "operationId": "createApiKey",
@@ -2641,7 +2642,7 @@
         "tags": [
           "projects"
         ],
-        "description": "Creates an additional key and returns its secret once. Existing enabled keys remain usable."
+        "description": "Creates an additional API key with the supplied name. Existing enabled keys remain usable. Save the new secret securely from this response because it is returned only once."
       }
     },
     "/v1/project/api-keys/{api_key_id}": {
@@ -2705,7 +2706,8 @@
         "summary": "Disable a project API key",
         "tags": [
           "projects"
-        ]
+        ],
+        "description": "Disables the specified API key in the calling project. The disabled key can no longer authenticate API requests."
       },
       "patch": {
         "operationId": "renameApiKey",
@@ -2798,7 +2800,8 @@
         "summary": "Rename a project API key",
         "tags": [
           "projects"
-        ]
+        ],
+        "description": "Changes the label of the specified API key and returns its updated metadata."
       }
     },
     "/v1/project/signing-secret": {

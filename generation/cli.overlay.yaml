@@ -37,6 +37,10 @@ actions:
   - target: "$.components.schemas.AttachmentUrlResponse.properties.url"
     update:
       x-speakeasy-param-sensitive: true
+  # Preserve credentials in successful output and mask them in diagnostics.
+  - target: "$.components.schemas['ProjectApiKeyCreatedOut','ProjectApiKeyResetOut'].properties.secret"
+    update:
+      x-speakeasy-param-sensitive: true
   # Whole-body JSON must distinguish omitted input from null and an empty object.
   - target: "$.paths['/v1/project/api-key/reset'].post.requestBody.content['application/json'].schema"
     update:
