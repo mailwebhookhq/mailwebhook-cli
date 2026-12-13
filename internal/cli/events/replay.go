@@ -24,7 +24,7 @@ func initReplayCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "replay [event-id]",
 		Short:   "Request an event replay",
-		Long:    "Requests another delivery for an event in your project. A queued replay does not confirm delivery. If the event cannot be found in your project, the API returns 404.",
+		Long:    "Requests another delivery for an event in your project. A queued replay does not confirm delivery. If the event cannot be found in your project, the API returns 404.\n\nRequired API key permissions are event:write.",
 		Example: "  mailwebhook events replay --event-id <id>",
 		Args:    flagutil.PositionalFlagArgs,
 		RunE:    runReplayCmd,

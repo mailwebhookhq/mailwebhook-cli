@@ -18,7 +18,7 @@ func initPlanCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "plan",
 		Short:   "Get the billing plan",
-		Long:    "Returns the effective plan, subscription period, current calendar-month usage, and remaining quotas.",
+		Long:    "Returns the effective plan, subscription period, current calendar-month usage, and remaining quotas.\n\nRequired API key permissions are project:read.",
 		Example: "  mailwebhook billing plan",
 		Args:    cobra.NoArgs,
 		RunE:    runPlanCmd,

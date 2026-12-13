@@ -24,7 +24,7 @@ func initDisableCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "disable [api-key-id]",
 		Short:   "Disable a project API key",
-		Long:    "Disables the specified API key in the calling project. The disabled key can no longer authenticate API requests.",
+		Long:    "Disables the specified API key in the calling project. The disabled key can no longer authenticate API requests.\n\nRequired API key permissions are project:admin.",
 		Example: "  mailwebhook api-keys disable --api-key-id 52c55a26-f51f-4e6c-a9e9-7a42e6cdab56",
 		Args:    flagutil.PositionalFlagArgs,
 		RunE:    runDisableCmd,

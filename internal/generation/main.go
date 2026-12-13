@@ -16,7 +16,7 @@ import (
 )
 
 var (
-	phaseOperationCounts = [...]int{0, 4, 18, 27}
+	phaseOperationCounts = [...]int{0, 4, 18, 27, 43}
 	commandName          = regexp.MustCompile(`^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$`)
 	pathParameter        = regexp.MustCompile(`\{([a-z][a-z0-9_]*)\}`)
 )
@@ -49,7 +49,7 @@ func run(args []string) error {
 	}
 	phase, err := strconv.Atoi(args[0])
 	if err != nil || phase < 1 || phase >= len(phaseOperationCounts) {
-		return fmt.Errorf("phase must be 1, 2, or 3")
+		return fmt.Errorf("phase must be 1, 2, 3, or 4")
 	}
 	spec, err := os.ReadFile(args[1])
 	if err != nil {
@@ -70,7 +70,7 @@ func run(args []string) error {
 // overlaid contract for the cumulative release phase.
 func selectPhase(phase int, spec, commands []byte) ([]byte, error) {
 	if phase < 1 || phase >= len(phaseOperationCounts) {
-		return nil, fmt.Errorf("phase must be 1, 2, or 3")
+		return nil, fmt.Errorf("phase must be 1, 2, 3, or 4")
 	}
 	spec, err := asJSON(spec)
 	if err != nil {
@@ -112,6 +112,9 @@ func selectPhase(phase int, spec, commands []byte) ([]byte, error) {
 		operation := paths[mapping.Path][mapping.Method]
 		operation["x-speakeasy-group"] = json.RawMessage(strconv.Quote(mapping.Group))
 		operation["x-speakeasy-name-override"] = json.RawMessage(strconv.Quote(mapping.Command))
+		if err := describeRequiredScopes(operation); err != nil {
+			return nil, fmt.Errorf("%s %s: %w", mapping.Method, mapping.Path, err)
+		}
 		selected[mapping.Path][mapping.Method] = operation
 	}
 	document["paths"], err = json.Marshal(selected)
@@ -133,6 +136,25 @@ func selectPhase(phase int, spec, commands []byte) ([]byte, error) {
 		}
 	}
 	return json.MarshalIndent(document, "", "  ")
+}
+
+// describeRequiredScopes makes the public permission requirements visible in command help.
+func describeRequiredScopes(operation object) error {
+	var scopes []string
+	if err := json.Unmarshal(operation["x-required-scopes"], &scopes); err != nil || len(scopes) == 0 {
+		return fmt.Errorf("expected nonempty x-required-scopes")
+	}
+	var description string
+	if raw := operation["description"]; raw != nil {
+		if err := json.Unmarshal(raw, &description); err != nil {
+			return fmt.Errorf("decode operation description: %w", err)
+		}
+	}
+	if description == "" {
+		_ = json.Unmarshal(operation["summary"], &description)
+	}
+	operation["description"], _ = json.Marshal(description + "\n\nRequired API key permissions are " + strings.Join(scopes, ", ") + ".")
+	return nil
 }
 
 // asJSON keeps a JSON input intact and converts the generator's YAML output

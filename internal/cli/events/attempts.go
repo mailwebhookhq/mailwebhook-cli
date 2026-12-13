@@ -24,7 +24,7 @@ func initAttemptsCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "attempts [event-id]",
 		Short:   "List delivery attempts",
-		Long:    "List delivery attempts",
+		Long:    "List delivery attempts\n\nRequired API key permissions are event:read.",
 		Example: "  mailwebhook events attempts --event-id <id>",
 		Args:    flagutil.PositionalFlagArgs,
 		RunE:    runAttemptsCmd,

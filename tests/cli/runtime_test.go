@@ -162,7 +162,7 @@ func TestFailedHTTPRequest(t *testing.T) {
 
 // TestNoContentResponse checks a documented 204 once endpoint commands are available.
 func TestNoContentResponse(t *testing.T) {
-	if *phaseFlag < 0 || *phaseFlag > 3 {
+	if *phaseFlag < 0 || *phaseFlag > 4 {
 		t.Fatalf("invalid CLI phase %d", *phaseFlag)
 	}
 	help := (invocation{args: []string{"endpoints", "delete", "--help"}}).run(t)

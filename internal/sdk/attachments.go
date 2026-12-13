@@ -33,6 +33,8 @@ func newAttachments(rootSDK *SDK, sdkConfig config.SDKConfiguration, hooks *hook
 
 // URL - Get an attachment URL
 // Returns a time-limited URL and instructions for downloading an attachment. Use the supplied method and headers when making the download request.
+//
+// Required API key permissions are attachment:read.
 func (s *Attachments) URL(ctx context.Context, request operations.GetAttachmentURLRequest, opts ...operations.Option) (*operations.GetAttachmentURLResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -161,6 +163,31 @@ func (s *Attachments) URL(ctx context.Context, request operations.GetAttachmentU
 
 				res.AttachmentURLResponse = &out
 			}
+		default:
+			rawBody, err := utils.ConsumeRawBody(httpRes)
+			if err != nil {
+				return nil, err
+			}
+			return nil, sdkerrors.NewSDKDefaultError(fmt.Sprintf("unknown content-type received: %s", httpRes.Header.Get("Content-Type")), httpRes.StatusCode, string(rawBody), httpRes)
+		}
+	case httpRes.StatusCode == 403:
+		switch {
+		case utils.MatchContentType(httpRes.Header.Get("Content-Type"), `application/json`):
+			rawBody, err := utils.ConsumeRawBody(httpRes)
+			if err != nil {
+				return nil, err
+			}
+
+			var out sdkerrors.ProjectScopeError
+			if err := utils.UnmarshalJsonFromResponseBody(bytes.NewBuffer(rawBody), &out, ""); err != nil {
+				return nil, sdkerrors.NewResponseValidationError("response did not match the declared error schema", httpRes.StatusCode, string(rawBody), httpRes, err)
+			}
+
+			out.HTTPMeta = components.HTTPMetadata{
+				Request:  req,
+				Response: httpRes,
+			}
+			return nil, &out
 		default:
 			rawBody, err := utils.ConsumeRawBody(httpRes)
 			if err != nil {

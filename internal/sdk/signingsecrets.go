@@ -34,6 +34,8 @@ func newSigningSecrets(rootSDK *SDK, sdkConfig config.SDKConfiguration, hooks *h
 
 // Get project signing-secret metadata
 // Returns the active and pending signing-secret metadata. Each entry is null when that signing secret is absent. Plaintext secrets are available only in the response that creates them.
+//
+// Required API key permissions are project:read.
 func (s *SigningSecrets) Get(ctx context.Context, opts ...operations.Option) (*operations.GetSigningSecretsResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -164,6 +166,31 @@ func (s *SigningSecrets) Get(ctx context.Context, opts ...operations.Option) (*o
 			}
 			return nil, sdkerrors.NewSDKDefaultError(fmt.Sprintf("unknown content-type received: %s", httpRes.Header.Get("Content-Type")), httpRes.StatusCode, string(rawBody), httpRes)
 		}
+	case httpRes.StatusCode == 403:
+		switch {
+		case utils.MatchContentType(httpRes.Header.Get("Content-Type"), `application/json`):
+			rawBody, err := utils.ConsumeRawBody(httpRes)
+			if err != nil {
+				return nil, err
+			}
+
+			var out sdkerrors.ProjectScopeError
+			if err := utils.UnmarshalJsonFromResponseBody(bytes.NewBuffer(rawBody), &out, ""); err != nil {
+				return nil, sdkerrors.NewResponseValidationError("response did not match the declared error schema", httpRes.StatusCode, string(rawBody), httpRes, err)
+			}
+
+			out.HTTPMeta = components.HTTPMetadata{
+				Request:  req,
+				Response: httpRes,
+			}
+			return nil, &out
+		default:
+			rawBody, err := utils.ConsumeRawBody(httpRes)
+			if err != nil {
+				return nil, err
+			}
+			return nil, sdkerrors.NewSDKDefaultError(fmt.Sprintf("unknown content-type received: %s", httpRes.Header.Get("Content-Type")), httpRes.StatusCode, string(rawBody), httpRes)
+		}
 	case httpRes.StatusCode == 422:
 		switch {
 		case utils.MatchContentType(httpRes.Header.Get("Content-Type"), `application/json`):
@@ -219,6 +246,8 @@ func (s *SigningSecrets) Get(ctx context.Context, opts ...operations.Option) (*o
 
 // Activate the pending signing secret
 // Activates the pending signing secret and updates project routes to use it. Returns the activated secret's metadata, the retired key identifier if there was one, and the number of routes updated.
+//
+// Required API key permissions are project:admin.
 func (s *SigningSecrets) Activate(ctx context.Context, opts ...operations.Option) (*operations.ActivateSigningSecretResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -349,6 +378,31 @@ func (s *SigningSecrets) Activate(ctx context.Context, opts ...operations.Option
 			}
 			return nil, sdkerrors.NewSDKDefaultError(fmt.Sprintf("unknown content-type received: %s", httpRes.Header.Get("Content-Type")), httpRes.StatusCode, string(rawBody), httpRes)
 		}
+	case httpRes.StatusCode == 403:
+		switch {
+		case utils.MatchContentType(httpRes.Header.Get("Content-Type"), `application/json`):
+			rawBody, err := utils.ConsumeRawBody(httpRes)
+			if err != nil {
+				return nil, err
+			}
+
+			var out sdkerrors.ProjectScopeError
+			if err := utils.UnmarshalJsonFromResponseBody(bytes.NewBuffer(rawBody), &out, ""); err != nil {
+				return nil, sdkerrors.NewResponseValidationError("response did not match the declared error schema", httpRes.StatusCode, string(rawBody), httpRes, err)
+			}
+
+			out.HTTPMeta = components.HTTPMetadata{
+				Request:  req,
+				Response: httpRes,
+			}
+			return nil, &out
+		default:
+			rawBody, err := utils.ConsumeRawBody(httpRes)
+			if err != nil {
+				return nil, err
+			}
+			return nil, sdkerrors.NewSDKDefaultError(fmt.Sprintf("unknown content-type received: %s", httpRes.Header.Get("Content-Type")), httpRes.StatusCode, string(rawBody), httpRes)
+		}
 	case httpRes.StatusCode == 422:
 		switch {
 		case utils.MatchContentType(httpRes.Header.Get("Content-Type"), `application/json`):
@@ -404,6 +458,8 @@ func (s *SigningSecrets) Activate(ctx context.Context, opts ...operations.Option
 
 // DiscardPending - Discard the pending signing secret
 // Discards the pending signing-secret rotation. The active signing secret continues to sign deliveries.
+//
+// Required API key permissions are project:admin.
 func (s *SigningSecrets) DiscardPending(ctx context.Context, opts ...operations.Option) (*operations.DiscardPendingSigningSecretResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -507,6 +563,31 @@ func (s *SigningSecrets) DiscardPending(ctx context.Context, opts ...operations.
 		} else if _, err := utils.ConsumeRawBody(httpRes); err != nil {
 			return nil, err
 		}
+	case httpRes.StatusCode == 403:
+		switch {
+		case utils.MatchContentType(httpRes.Header.Get("Content-Type"), `application/json`):
+			rawBody, err := utils.ConsumeRawBody(httpRes)
+			if err != nil {
+				return nil, err
+			}
+
+			var out sdkerrors.ProjectScopeError
+			if err := utils.UnmarshalJsonFromResponseBody(bytes.NewBuffer(rawBody), &out, ""); err != nil {
+				return nil, sdkerrors.NewResponseValidationError("response did not match the declared error schema", httpRes.StatusCode, string(rawBody), httpRes, err)
+			}
+
+			out.HTTPMeta = components.HTTPMetadata{
+				Request:  req,
+				Response: httpRes,
+			}
+			return nil, &out
+		default:
+			rawBody, err := utils.ConsumeRawBody(httpRes)
+			if err != nil {
+				return nil, err
+			}
+			return nil, sdkerrors.NewSDKDefaultError(fmt.Sprintf("unknown content-type received: %s", httpRes.Header.Get("Content-Type")), httpRes.StatusCode, string(rawBody), httpRes)
+		}
 	case httpRes.StatusCode == 422:
 		switch {
 		case utils.MatchContentType(httpRes.Header.Get("Content-Type"), `application/json`):
@@ -562,6 +643,8 @@ func (s *SigningSecrets) DiscardPending(ctx context.Context, opts ...operations.
 
 // Rotate - Create a pending signing secret
 // Creates a pending signing secret. Save the plaintext secret securely because it is returned only once. Omit the key identifier to have MailWebhook generate one. Activation requires a separate request. If the rotation response is lost, inspect pending metadata before requesting another rotation.
+//
+// Required API key permissions are project:admin.
 func (s *SigningSecrets) Rotate(ctx context.Context, request any, opts ...operations.Option) (*operations.RotateSigningSecretResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -693,6 +776,31 @@ func (s *SigningSecrets) Rotate(ctx context.Context, request any, opts ...operat
 
 				res.ProjectSigningSecretRotateResponse = &out
 			}
+		default:
+			rawBody, err := utils.ConsumeRawBody(httpRes)
+			if err != nil {
+				return nil, err
+			}
+			return nil, sdkerrors.NewSDKDefaultError(fmt.Sprintf("unknown content-type received: %s", httpRes.Header.Get("Content-Type")), httpRes.StatusCode, string(rawBody), httpRes)
+		}
+	case httpRes.StatusCode == 403:
+		switch {
+		case utils.MatchContentType(httpRes.Header.Get("Content-Type"), `application/json`):
+			rawBody, err := utils.ConsumeRawBody(httpRes)
+			if err != nil {
+				return nil, err
+			}
+
+			var out sdkerrors.ProjectScopeError
+			if err := utils.UnmarshalJsonFromResponseBody(bytes.NewBuffer(rawBody), &out, ""); err != nil {
+				return nil, sdkerrors.NewResponseValidationError("response did not match the declared error schema", httpRes.StatusCode, string(rawBody), httpRes, err)
+			}
+
+			out.HTTPMeta = components.HTTPMetadata{
+				Request:  req,
+				Response: httpRes,
+			}
+			return nil, &out
 		default:
 			rawBody, err := utils.ConsumeRawBody(httpRes)
 			if err != nil {

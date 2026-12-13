@@ -55,8 +55,12 @@ actions:
   - target: "$.components.schemas.HttpsRoutePairCreateRequest.properties.endpoint_headers"
     update:
       x-speakeasy-param-sensitive: true
+  # IMAP passwords belong in the request only.
+  - target: "$.components.schemas['ImapCreateRequest','HostedCreateRequest','UpdateMailboxRequest'].properties.password"
+    update:
+      x-speakeasy-param-sensitive: true
   # Validation input can echo a single credential or the whole request. Use the
-  # same public error shape, with sensitive input and context for onboarding only.
+  # same public error shape, with sensitive input and context for credential-bearing requests.
   - target: "$.components.schemas"
     update:
       OnboardingHTTPValidationError:
@@ -84,5 +88,11 @@ actions:
                   type: object
                   x-speakeasy-param-sensitive: true
   - target: "$.paths['/v1/onboarding/chat-route-pairs','/v1/onboarding/https-route-pairs'].post.responses['422'].content['application/json'].schema"
+    update:
+      $ref: '#/components/schemas/OnboardingHTTPValidationError'
+  - target: "$.paths['/v1/mailboxes'].post.responses['422'].content['application/json'].schema"
+    update:
+      $ref: '#/components/schemas/OnboardingHTTPValidationError'
+  - target: "$.paths['/v1/mailboxes/{mailbox_id}'].patch.responses['422'].content['application/json'].schema"
     update:
       $ref: '#/components/schemas/OnboardingHTTPValidationError'

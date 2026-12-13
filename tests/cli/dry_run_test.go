@@ -35,7 +35,7 @@ func TestDryRunPreviews(t *testing.T) {
 		{"204 endpoints delete", 2, []string{"endpoints", "delete", id}, http.MethodDelete, "/v1/endpoints/" + id, "null"},
 		{"201 routes create", 2, []string{"routes", "create", "--body", createRoute}, http.MethodPost, "/v1/routes", createRoute},
 		{"204 routes delete", 2, []string{"routes", "delete", id}, http.MethodDelete, "/v1/routes/" + id, "null"},
-		{"201 api-keys create", 3, []string{"api-keys", "create", "--name", "Example key"}, http.MethodPost, "/v1/project/api-keys", `{"name":"Example key"}`},
+		{"201 api-keys create", 3, []string{"api-keys", "create", "--body", `{"name":"Example key","scopes":["event:read"]}`}, http.MethodPost, "/v1/project/api-keys", `{"name":"Example key","scopes":["event:read"]}`},
 		{"204 api-keys disable", 3, []string{"api-keys", "disable", id}, http.MethodDelete, "/v1/project/api-keys/" + id, "null"},
 		{"204 signing-secrets discard-pending", 3, []string{"signing-secrets", "discard-pending"}, http.MethodDelete, "/v1/project/signing-secret/pending", "null"},
 	} {

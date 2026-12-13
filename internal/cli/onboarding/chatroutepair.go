@@ -32,7 +32,7 @@ func initChatRoutePairCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "chat-route-pair",
 		Short:   "Create or reuse a chat route pair",
-		Long:    "Returns 200 when both resources are reused and 201 when at least one resource is created.",
+		Long:    "Returns 200 when both resources are reused and 201 when at least one resource is created.\n\nRequired API key permissions are endpoint:write, route:write.",
 		Example: "  mailwebhook onboarding chat-route-pair --bot-api-key example-bot-token --provider slack --route-name 'Example alerts'",
 		Args:    cobra.NoArgs,
 		RunE:    runChatRoutePairCmd,

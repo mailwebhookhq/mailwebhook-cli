@@ -18,7 +18,7 @@ func initListCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "list",
 		Short:   "List endpoints",
-		Long:    "List endpoints",
+		Long:    "List endpoints\n\nRequired API key permissions are endpoint:read.",
 		Example: "  mailwebhook endpoints list",
 		Args:    cobra.NoArgs,
 		RunE:    runListCmd,

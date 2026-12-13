@@ -18,7 +18,7 @@ func initListCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "list",
 		Short:   "List project API keys",
-		Long:    "Returns project API key metadata, including each key's ID, label, and enabled state. Plaintext secrets are excluded.",
+		Long:    "Returns project API key metadata, including each key's ID, label, and enabled state. Plaintext secrets are excluded. Includes each key’s explicitly granted scopes.\n\nRequired API key permissions are project:read.",
 		Example: "  mailwebhook api-keys list",
 		Args:    cobra.NoArgs,
 		RunE:    runListCmd,

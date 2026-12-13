@@ -19,7 +19,8 @@ func TestSelectPhase(t *testing.T) {
 	}{
 		{1, 4, "/v1/events", "/v1/routes"},
 		{2, 18, "/v1/routes", "/v1/project/api-keys"},
-		{3, 27, "/v1/project/api-keys", ""},
+		{3, 27, "/v1/project/api-keys", "/v1/mailboxes"},
+		{4, 43, "/v1/mailboxes", ""},
 	} {
 		selected, err := selectPhase(test.phase, spec, commands)
 		if err != nil {
@@ -50,6 +51,9 @@ func TestSelectPhase(t *testing.T) {
 		if string(events["x-speakeasy-group"]) != `"events"` || string(events["x-speakeasy-name-override"]) != `"list"` {
 			t.Errorf("phase %d event list command metadata = %v", test.phase, events)
 		}
+		if !bytes.Contains(events["description"], []byte("Required API key permissions are event:read.")) {
+			t.Errorf("phase %d event list is missing permission help", test.phase)
+		}
 		if result.Components.Schemas["EventListItem"] == nil || len(result.Components.SecuritySchemes) != 1 {
 			t.Errorf("phase %d missing a transitive event schema or API-key authentication", test.phase)
 		}
@@ -76,7 +80,7 @@ func TestInvalidMappings(t *testing.T) {
 			list[0].Group, list[0].Command = list[1].Group, list[1].Command
 			return list
 		}},
-		{"invalid phase", "invalid release phase", func(list []commandMapping) []commandMapping { list[0].Phase = 4; return list }},
+		{"invalid phase", "invalid release phase", func(list []commandMapping) []commandMapping { list[0].Phase = 5; return list }},
 		{"wrong count", "operations, want", func(list []commandMapping) []commandMapping { list[0].Phase = 3; return list }},
 		{"wrong argument order", "args must match path parameters in order", func(list []commandMapping) []commandMapping {
 			for i := range list {
@@ -102,7 +106,7 @@ func TestInvalidMappings(t *testing.T) {
 			}
 		})
 	}
-	for _, phase := range []int{0, 4} {
+	for _, phase := range []int{0, 5} {
 		if _, err := selectPhase(phase, spec, commands); err == nil {
 			t.Errorf("accepted invalid phase %d", phase)
 		}
@@ -131,7 +135,7 @@ func TestWriteRetryPolicy(t *testing.T) {
 				if err != nil {
 					t.Fatal(err)
 				}
-				for _, phase := range []int{1, 2, 3} {
+				for _, phase := range []int{1, 2, 3, 4} {
 					_, err = selectPhase(phase, badSpec, commands)
 					if err == nil || !strings.Contains(err.Error(), "must not enable an explicit retry policy") {
 						t.Errorf("phase %d accepted retryable write or failed for another reason: %v", phase, err)

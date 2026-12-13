@@ -19,7 +19,7 @@ func initResetCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "reset",
 		Short:   "Reset project API keys",
-		Long:    "Creates a replacement key and disables all previously enabled keys, including the calling key. Save the replacement secret securely from this response because it is returned only once. If the response is lost, the reset may have succeeded and the replacement secret cannot be retrieved. Check the project's key state before requesting another reset.",
+		Long:    "Creates a replacement key and disables all previously enabled keys, including the calling key. Save the replacement secret securely from this response because it is returned only once. If the response is lost, the reset may have succeeded and the replacement secret cannot be retrieved. Check the project's key state before requesting another reset. The replacement key has project:admin access.\n\nRequired API key permissions are project:admin.",
 		Example: "  mailwebhook api-keys reset",
 		Args:    cobra.NoArgs,
 		RunE:    runResetCmd,

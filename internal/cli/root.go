@@ -13,6 +13,8 @@ import (
 	"github.com/mailwebhookhq/mailwebhook-cli/internal/cli/custom"
 	"github.com/mailwebhookhq/mailwebhook-cli/internal/cli/endpoints"
 	"github.com/mailwebhookhq/mailwebhook-cli/internal/cli/events"
+	"github.com/mailwebhookhq/mailwebhook-cli/internal/cli/hostedmailboxes"
+	"github.com/mailwebhookhq/mailwebhook-cli/internal/cli/mailboxes"
 	"github.com/mailwebhookhq/mailwebhook-cli/internal/cli/onboarding"
 	"github.com/mailwebhookhq/mailwebhook-cli/internal/cli/routes"
 	"github.com/mailwebhookhq/mailwebhook-cli/internal/cli/signingsecrets"
@@ -100,6 +102,12 @@ func NewRootCommand() (*cobra.Command, error) {
 	}
 	if err := events.InitEventsRoot(rootCmd); err != nil {
 		return nil, fmt.Errorf("init events: %w", err)
+	}
+	if err := hostedmailboxes.InitHostedMailboxesRoot(rootCmd); err != nil {
+		return nil, fmt.Errorf("init hosted-mailboxes: %w", err)
+	}
+	if err := mailboxes.InitMailboxesRoot(rootCmd); err != nil {
+		return nil, fmt.Errorf("init mailboxes: %w", err)
 	}
 	if err := attachments.InitAttachmentsRoot(rootCmd); err != nil {
 		return nil, fmt.Errorf("init attachments: %w", err)

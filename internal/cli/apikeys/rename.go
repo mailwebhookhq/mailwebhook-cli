@@ -25,7 +25,7 @@ func initRenameCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "rename [api-key-id]",
 		Short:   "Rename a project API key",
-		Long:    "Changes the label of the specified API key and returns its updated metadata.",
+		Long:    "Changes the label of the specified API key and returns its updated metadata. Renaming preserves the existing scope grants.\n\nRequired API key permissions are project:admin.",
 		Example: "  mailwebhook api-keys rename --api-key-id 613ba68a-5e53-4b7d-a153-8b33a5748db4 --name <value>",
 		Args:    flagutil.PositionalFlagArgs,
 		RunE:    runRenameCmd,

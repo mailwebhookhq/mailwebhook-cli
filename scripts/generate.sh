@@ -5,8 +5,8 @@ set -euo pipefail
 phase=${1:-}
 mode=${2:-}
 case "$phase" in
-    1|2|3) ;;
-    *) echo 'PHASE must be 1, 2, or 3' >&2; exit 2 ;;
+    1|2|3|4) ;;
+    *) echo 'PHASE must be 1, 2, 3, or 4' >&2; exit 2 ;;
 esac
 case "$mode" in
     write|check) ;;
@@ -35,8 +35,9 @@ fi
 printf '%s  %s\n' "$checksum" "$cache/$archive" | shasum -a 256 --check --status
 mkdir -p "$scratch/source"
 tar -xzf "$cache/$archive" -C "$scratch/source" --strip-components=1
-# Apply the dry-run fix to the verified generator before compiling it.
+# Apply compatibility fixes to the verified generator before compiling it.
 patch -s -f -F 0 -d "$scratch/source" -p1 < generation/speakeasy-dry-run.patch
+patch -s -f -F 0 -d "$scratch/source" -p1 < generation/speakeasy-optional-body.patch
 
 go build -C "$scratch/source" -mod=readonly -o "$scratch/tools/" ./cmd/generate ./cmd/overlay
 "$scratch/tools/overlay" -s api/openapi.json -overlay generation/cli.overlay.yaml -out "$scratch/overlaid.yaml"

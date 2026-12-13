@@ -24,7 +24,7 @@ func initGetCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "get [route-id]",
 		Short:   "Get a route",
-		Long:    "Get a route",
+		Long:    "Get a route\n\nRequired API key permissions are route:read.",
 		Example: "  mailwebhook routes get --route-id 3e0a9e43-1b87-4685-99bd-3fe435c98728",
 		Args:    flagutil.PositionalFlagArgs,
 		RunE:    runGetCmd,

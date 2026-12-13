@@ -58,7 +58,11 @@ type SDK struct {
 	// Webhook delivery destinations.
 	Endpoints *Endpoints
 	// Events, delivery attempts, and replays.
-	Events      *Events
+	Events *Events
+	// Manage hosted mailboxes and inbound addresses.
+	HostedMailboxes *HostedMailboxes
+	// Manage mailbox connections and backfills.
+	Mailboxes   *Mailboxes
 	Attachments *Attachments
 	// Provision a delivery endpoint and route together.
 	Onboarding     *Onboarding
@@ -165,6 +169,8 @@ func New(opts ...SDKOption) *SDK {
 	sdk.Billing = newBilling(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.Endpoints = newEndpoints(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.Events = newEvents(sdk, sdk.sdkConfiguration, sdk.hooks)
+	sdk.HostedMailboxes = newHostedMailboxes(sdk, sdk.sdkConfiguration, sdk.hooks)
+	sdk.Mailboxes = newMailboxes(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.Attachments = newAttachments(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.Onboarding = newOnboarding(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.APIKeys = newAPIKeys(sdk, sdk.sdkConfiguration, sdk.hooks)

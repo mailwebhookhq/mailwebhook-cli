@@ -18,7 +18,7 @@ func initActivateCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "activate",
 		Short:   "Activate the pending signing secret",
-		Long:    "Activates the pending signing secret and updates project routes to use it. Returns the activated secret's metadata, the retired key identifier if there was one, and the number of routes updated.",
+		Long:    "Activates the pending signing secret and updates project routes to use it. Returns the activated secret's metadata, the retired key identifier if there was one, and the number of routes updated.\n\nRequired API key permissions are project:admin.",
 		Example: "  mailwebhook signing-secrets activate",
 		Args:    cobra.NoArgs,
 		RunE:    runActivateCmd,

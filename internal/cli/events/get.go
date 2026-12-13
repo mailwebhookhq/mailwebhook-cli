@@ -24,7 +24,7 @@ func initGetCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "get [event-id]",
 		Short:   "Get an event",
-		Long:    "Get an event",
+		Long:    "Get an event\n\nRequired API key permissions are event:read.",
 		Example: "  mailwebhook events get --event-id <id>",
 		Args:    flagutil.PositionalFlagArgs,
 		RunE:    runGetCmd,

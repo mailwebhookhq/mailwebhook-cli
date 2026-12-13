@@ -35,6 +35,8 @@ func newBilling(rootSDK *SDK, sdkConfig config.SDKConfiguration, hooks *hooks.Ho
 
 // Plan - Get the billing plan
 // Returns the effective plan, subscription period, current calendar-month usage, and remaining quotas.
+//
+// Required API key permissions are project:read.
 func (s *Billing) Plan(ctx context.Context, opts ...operations.Option) (*operations.GetBillingPlanResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -158,6 +160,31 @@ func (s *Billing) Plan(ctx context.Context, opts ...operations.Option) (*operati
 
 				res.BillingPlanResponse = &out
 			}
+		default:
+			rawBody, err := utils.ConsumeRawBody(httpRes)
+			if err != nil {
+				return nil, err
+			}
+			return nil, sdkerrors.NewSDKDefaultError(fmt.Sprintf("unknown content-type received: %s", httpRes.Header.Get("Content-Type")), httpRes.StatusCode, string(rawBody), httpRes)
+		}
+	case httpRes.StatusCode == 403:
+		switch {
+		case utils.MatchContentType(httpRes.Header.Get("Content-Type"), `application/json`):
+			rawBody, err := utils.ConsumeRawBody(httpRes)
+			if err != nil {
+				return nil, err
+			}
+
+			var out sdkerrors.ProjectScopeError
+			if err := utils.UnmarshalJsonFromResponseBody(bytes.NewBuffer(rawBody), &out, ""); err != nil {
+				return nil, sdkerrors.NewResponseValidationError("response did not match the declared error schema", httpRes.StatusCode, string(rawBody), httpRes, err)
+			}
+
+			out.HTTPMeta = components.HTTPMetadata{
+				Request:  req,
+				Response: httpRes,
+			}
+			return nil, &out
 		default:
 			rawBody, err := utils.ConsumeRawBody(httpRes)
 			if err != nil {

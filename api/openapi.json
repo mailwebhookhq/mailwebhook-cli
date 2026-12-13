@@ -306,6 +306,121 @@
         "title": "AttemptResponseCapture",
         "type": "object"
       },
+      "BackfillRequest": {
+        "description": "Backfill start request payload.",
+        "properties": {
+          "days": {
+            "description": "Number of days to backfill (0 means today only).",
+            "minimum": 0.0,
+            "title": "Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "days"
+        ],
+        "title": "BackfillRequest",
+        "type": "object"
+      },
+      "BackfillStatus": {
+        "description": "Snapshot of backfill state for a mailbox.\n\nStatus values include: idle, running, paused, finalizing, completed, canceled.",
+        "properties": {
+          "cursor_at_utc": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cursor At Utc"
+          },
+          "end_at_utc": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End At Utc"
+          },
+          "last_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Error"
+          },
+          "mailbox_id": {
+            "format": "uuid",
+            "title": "Mailbox Id",
+            "type": "string"
+          },
+          "pause_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pause Reason"
+          },
+          "processed_days": {
+            "title": "Processed Days",
+            "type": "integer"
+          },
+          "project_id": {
+            "format": "uuid",
+            "title": "Project Id",
+            "type": "string"
+          },
+          "start_at_utc": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start At Utc"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "total_days": {
+            "title": "Total Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "mailbox_id",
+          "project_id",
+          "status",
+          "start_at_utc",
+          "end_at_utc",
+          "cursor_at_utc",
+          "processed_days",
+          "total_days",
+          "pause_reason",
+          "last_error"
+        ],
+        "title": "BackfillStatus",
+        "type": "object"
+      },
       "BillingPlanResponse": {
         "properties": {
           "period": {
@@ -740,6 +855,31 @@
         "title": "EventMessageSummary",
         "type": "object"
       },
+      "GmailCreateRequest": {
+        "properties": {
+          "poll_interval_s": {
+            "default": 300,
+            "title": "Poll Interval S",
+            "type": "integer"
+          },
+          "type": {
+            "const": "gmail",
+            "default": "gmail",
+            "description": "Gmail mailbox",
+            "title": "Type",
+            "type": "string"
+          },
+          "username": {
+            "title": "Username",
+            "type": "string"
+          }
+        },
+        "required": [
+          "username"
+        ],
+        "title": "GmailCreateRequest",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -751,6 +891,359 @@
           }
         },
         "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "HostedAliasCreate": {
+        "properties": {
+          "alias": {
+            "minLength": 1,
+            "title": "Alias",
+            "type": "string"
+          },
+          "domain": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Domain"
+          },
+          "enabled": {
+            "default": true,
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "required": [
+          "alias"
+        ],
+        "title": "HostedAliasCreate",
+        "type": "object"
+      },
+      "HostedAliasOut": {
+        "properties": {
+          "domain": {
+            "title": "Domain",
+            "type": "string"
+          },
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "full_address": {
+            "title": "Full Address",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "localpart": {
+            "title": "Localpart",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "required": [
+          "id",
+          "localpart",
+          "domain",
+          "full_address",
+          "enabled"
+        ],
+        "title": "HostedAliasOut",
+        "type": "object"
+      },
+      "HostedAliasUpdate": {
+        "properties": {
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "enabled"
+        ],
+        "title": "HostedAliasUpdate",
+        "type": "object"
+      },
+      "HostedCreateRequest": {
+        "description": "Settings for the legacy IMAP-backed mailbox type.",
+        "properties": {
+          "folder": {
+            "default": "INBOX",
+            "title": "Folder",
+            "type": "string"
+          },
+          "host": {
+            "title": "Host",
+            "type": "string"
+          },
+          "password": {
+            "description": "IMAP password.",
+            "title": "Password",
+            "type": "string"
+          },
+          "poll_interval_s": {
+            "default": 300,
+            "title": "Poll Interval S",
+            "type": "integer"
+          },
+          "port": {
+            "default": 993,
+            "title": "Port",
+            "type": "integer"
+          },
+          "tls_mode": {
+            "anyOf": [
+              {
+                "enum": [
+                  "implicit_tls",
+                  "starttls",
+                  "plaintext"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Explicit transport; STARTTLS requires use_ssl=false if supplied.",
+            "title": "Tls Mode"
+          },
+          "type": {
+            "const": "hosted",
+            "default": "hosted",
+            "description": "Hosted mailbox (IMAP-backed)",
+            "title": "Type",
+            "type": "string"
+          },
+          "use_ssl": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Legacy implicit-TLS flag; omitted transport defaults to implicit TLS.",
+            "title": "Use Ssl"
+          },
+          "username": {
+            "title": "Username",
+            "type": "string"
+          }
+        },
+        "required": [
+          "host",
+          "username",
+          "password"
+        ],
+        "title": "HostedCreateRequest",
+        "type": "object"
+      },
+      "HostedMailboxCreate": {
+        "properties": {
+          "aliases": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Aliases",
+            "type": "array"
+          },
+          "display": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display"
+          },
+          "domain": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Domain"
+          },
+          "enabled": {
+            "default": true,
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "policy": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HostedMailboxPolicyIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "aliases"
+        ],
+        "title": "HostedMailboxCreate",
+        "type": "object"
+      },
+      "HostedMailboxOut": {
+        "properties": {
+          "addresses": {
+            "items": {
+              "$ref": "#/components/schemas/HostedAliasOut"
+            },
+            "title": "Addresses",
+            "type": "array"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "mailbox_id": {
+            "format": "uuid",
+            "title": "Mailbox Id",
+            "type": "string"
+          },
+          "max_message_bytes": {
+            "title": "Max Message Bytes",
+            "type": "integer"
+          },
+          "spam_quarantine_score": {
+            "title": "Spam Quarantine Score",
+            "type": "number"
+          },
+          "spam_reject_score": {
+            "title": "Spam Reject Score",
+            "type": "number"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "mailbox_id",
+          "enabled",
+          "status",
+          "max_message_bytes",
+          "spam_reject_score",
+          "spam_quarantine_score",
+          "created_at",
+          "addresses"
+        ],
+        "title": "HostedMailboxOut",
+        "type": "object"
+      },
+      "HostedMailboxPolicyIn": {
+        "properties": {
+          "max_message_bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Message Bytes"
+          },
+          "spam_quarantine_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Spam Quarantine Score"
+          },
+          "spam_reject_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Spam Reject Score"
+          }
+        },
+        "title": "HostedMailboxPolicyIn",
+        "type": "object"
+      },
+      "HostedMailboxUpdate": {
+        "properties": {
+          "enabled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Enabled"
+          },
+          "policy": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HostedMailboxPolicyIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "title": "HostedMailboxUpdate",
         "type": "object"
       },
       "HttpsRoutePairCreateRequest": {
@@ -853,6 +1346,222 @@
         "title": "HttpsRoutePairCreateResponse",
         "type": "object"
       },
+      "ImapCreateRequest": {
+        "description": "Settings for connecting an IMAP mailbox.",
+        "properties": {
+          "folder": {
+            "default": "INBOX",
+            "title": "Folder",
+            "type": "string"
+          },
+          "host": {
+            "title": "Host",
+            "type": "string"
+          },
+          "password": {
+            "description": "IMAP password.",
+            "title": "Password",
+            "type": "string"
+          },
+          "poll_interval_s": {
+            "default": 300,
+            "title": "Poll Interval S",
+            "type": "integer"
+          },
+          "port": {
+            "default": 993,
+            "title": "Port",
+            "type": "integer"
+          },
+          "tls_mode": {
+            "anyOf": [
+              {
+                "enum": [
+                  "implicit_tls",
+                  "starttls",
+                  "plaintext"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Explicit transport; STARTTLS requires use_ssl=false if supplied.",
+            "title": "Tls Mode"
+          },
+          "type": {
+            "const": "imap",
+            "default": "imap",
+            "description": "IMAP mailbox",
+            "title": "Type",
+            "type": "string"
+          },
+          "use_ssl": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Legacy implicit-TLS flag; omitted transport defaults to implicit TLS.",
+            "title": "Use Ssl"
+          },
+          "username": {
+            "title": "Username",
+            "type": "string"
+          }
+        },
+        "required": [
+          "host",
+          "username",
+          "password"
+        ],
+        "title": "ImapCreateRequest",
+        "type": "object"
+      },
+      "MailboxItem": {
+        "description": "Mailbox settings and connection status.",
+        "properties": {
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "folder": {
+            "title": "Folder",
+            "type": "string"
+          },
+          "host": {
+            "title": "Host",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "last_uid": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Uid"
+          },
+          "poll_interval_s": {
+            "title": "Poll Interval S",
+            "type": "integer"
+          },
+          "port": {
+            "title": "Port",
+            "type": "integer"
+          },
+          "recovery_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "source_changed can be resolved with an explicit source_action and successful connection validation. Other recovery reasons require operator repair.",
+            "title": "Recovery Reason"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "tls_mode": {
+            "anyOf": [
+              {
+                "enum": [
+                  "implicit_tls",
+                  "starttls",
+                  "plaintext"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tls Mode"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "use_ssl": {
+            "title": "Use Ssl",
+            "type": "boolean"
+          },
+          "username": {
+            "title": "Username",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "host",
+          "port",
+          "use_ssl",
+          "username",
+          "folder",
+          "enabled",
+          "status",
+          "poll_interval_s",
+          "updated_at"
+        ],
+        "title": "MailboxItem",
+        "type": "object"
+      },
+      "MailboxTestResult": {
+        "properties": {
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "folder_exists": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Folder Exists"
+          },
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "title": "MailboxTestResult",
+        "type": "object"
+      },
       "PeriodInfo": {
         "properties": {
           "end": {
@@ -927,10 +1636,20 @@
             "minLength": 1,
             "title": "Name",
             "type": "string"
+          },
+          "scopes": {
+            "description": "Select at least one grant. Names are case-sensitive. Repeats count once.",
+            "items": {
+              "$ref": "#/components/schemas/Scope"
+            },
+            "minItems": 1,
+            "title": "Scopes",
+            "type": "array"
           }
         },
         "required": [
-          "name"
+          "name",
+          "scopes"
         ],
         "title": "ProjectApiKeyCreateRequest",
         "type": "object"
@@ -1015,6 +1734,15 @@
             "title": "Name",
             "type": "string"
           },
+          "scopes": {
+            "description": "Only the grants selected at issuance, sorted by name without duplicates.",
+            "items": {
+              "$ref": "#/components/schemas/Scope"
+            },
+            "minItems": 1,
+            "title": "Scopes",
+            "type": "array"
+          },
           "secret": {
             "title": "Secret",
             "type": "string",
@@ -1024,6 +1752,7 @@
         "required": [
           "id",
           "name",
+          "scopes",
           "created_at",
           "last_used_at",
           "enabled",
@@ -1204,11 +1933,21 @@
           "name": {
             "title": "Name",
             "type": "string"
+          },
+          "scopes": {
+            "description": "Only the grants selected at issuance, sorted by name without duplicates.",
+            "items": {
+              "$ref": "#/components/schemas/Scope"
+            },
+            "minItems": 1,
+            "title": "Scopes",
+            "type": "array"
           }
         },
         "required": [
           "id",
           "name",
+          "scopes",
           "created_at",
           "last_used_at",
           "enabled",
@@ -1217,6 +1956,34 @@
           "disabled_by"
         ],
         "title": "ProjectApiKeySummaryOut",
+        "type": "object"
+      },
+      "ProjectScopeError": {
+        "properties": {
+          "error": {
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "details": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "message",
+              "details"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "error"
+        ],
         "type": "object"
       },
       "ProjectSigningSecretActivateResponse": {
@@ -1635,6 +2402,24 @@
         "title": "RouteUpdate",
         "type": "object"
       },
+      "Scope": {
+        "description": "Permissions that can be granted to a project API key.",
+        "enum": [
+          "project:admin",
+          "project:read",
+          "mailbox:read",
+          "mailbox:write",
+          "endpoint:read",
+          "endpoint:write",
+          "route:read",
+          "route:write",
+          "event:read",
+          "event:write",
+          "attachment:read"
+        ],
+        "title": "Scope",
+        "type": "string"
+      },
       "SigningSecretMetadataOut": {
         "description": "Public signing-secret metadata without plaintext or encrypted values.",
         "properties": {
@@ -1708,6 +2493,151 @@
           "retired_at"
         ],
         "title": "SigningSecretMetadataOut",
+        "type": "object"
+      },
+      "UpdateMailboxRequest": {
+        "description": "Partial mailbox update. Omitted and null fields retain their existing values.",
+        "properties": {
+          "enabled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Enabled"
+          },
+          "folder": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Folder"
+          },
+          "host": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Host"
+          },
+          "password": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Password",
+            "description": "IMAP password."
+          },
+          "poll_interval_s": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "60..3600",
+            "title": "Poll Interval S"
+          },
+          "port": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Port"
+          },
+          "source_action": {
+            "anyOf": [
+              {
+                "enum": [
+                  "same_mailbox",
+                  "new_source"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "For IMAP, choose same_mailbox to retain progress where possible or new_source to start with new arrivals. Either choice checks the connection before saving.",
+            "title": "Source Action"
+          },
+          "tls_mode": {
+            "anyOf": [
+              {
+                "enum": [
+                  "implicit_tls",
+                  "starttls",
+                  "plaintext"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tls Mode"
+          },
+          "type": {
+            "anyOf": [
+              {
+                "enum": [
+                  "imap",
+                  "gmail",
+                  "hosted"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Type"
+          },
+          "use_ssl": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Use Ssl"
+          },
+          "username": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Username"
+          }
+        },
+        "title": "UpdateMailboxRequest",
         "type": "object"
       },
       "UsageCounters": {
@@ -1814,6 +2744,23 @@
             },
             "description": "Successful Response"
           },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectScopeError"
+                },
+                "example": {
+                  "error": {
+                    "code": "auth.insufficient_scope",
+                    "details": {},
+                    "message": "API key lacks a required scope"
+                  }
+                }
+              }
+            },
+            "description": "API key lacks a required scope."
+          },
           "422": {
             "content": {
               "application/json": {
@@ -1829,7 +2776,10 @@
         "tags": [
           "billing"
         ],
-        "description": "Returns the effective plan, subscription period, current calendar-month usage, and remaining quotas."
+        "description": "Returns the effective plan, subscription period, current calendar-month usage, and remaining quotas.",
+        "x-required-scopes": [
+          "project:read"
+        ]
       }
     },
     "/v1/endpoints": {
@@ -1849,6 +2799,23 @@
             },
             "description": "Successful Response"
           },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectScopeError"
+                },
+                "example": {
+                  "error": {
+                    "code": "auth.insufficient_scope",
+                    "details": {},
+                    "message": "API key lacks a required scope"
+                  }
+                }
+              }
+            },
+            "description": "API key lacks a required scope."
+          },
           "422": {
             "content": {
               "application/json": {
@@ -1863,6 +2830,9 @@
         "summary": "List endpoints",
         "tags": [
           "endpoints"
+        ],
+        "x-required-scopes": [
+          "endpoint:read"
         ]
       },
       "post": {
@@ -1888,6 +2858,23 @@
             },
             "description": "Successful Response"
           },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectScopeError"
+                },
+                "example": {
+                  "error": {
+                    "code": "auth.insufficient_scope",
+                    "details": {},
+                    "message": "API key lacks a required scope"
+                  }
+                }
+              }
+            },
+            "description": "API key lacks a required scope."
+          },
           "422": {
             "content": {
               "application/json": {
@@ -1902,6 +2889,9 @@
         "summary": "Create an endpoint",
         "tags": [
           "endpoints"
+        ],
+        "x-required-scopes": [
+          "endpoint:write"
         ]
       }
     },
@@ -1924,6 +2914,23 @@
           "204": {
             "description": "Successful Response"
           },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectScopeError"
+                },
+                "example": {
+                  "error": {
+                    "code": "auth.insufficient_scope",
+                    "details": {},
+                    "message": "API key lacks a required scope"
+                  }
+                }
+              }
+            },
+            "description": "API key lacks a required scope."
+          },
           "422": {
             "content": {
               "application/json": {
@@ -1938,6 +2945,9 @@
         "summary": "Delete an endpoint",
         "tags": [
           "endpoints"
+        ],
+        "x-required-scopes": [
+          "endpoint:write"
         ]
       },
       "get": {
@@ -1965,6 +2975,23 @@
             },
             "description": "Successful Response"
           },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectScopeError"
+                },
+                "example": {
+                  "error": {
+                    "code": "auth.insufficient_scope",
+                    "details": {},
+                    "message": "API key lacks a required scope"
+                  }
+                }
+              }
+            },
+            "description": "API key lacks a required scope."
+          },
           "422": {
             "content": {
               "application/json": {
@@ -1979,6 +3006,9 @@
         "summary": "Get an endpoint",
         "tags": [
           "endpoints"
+        ],
+        "x-required-scopes": [
+          "endpoint:read"
         ]
       },
       "patch": {
@@ -2016,6 +3046,23 @@
             },
             "description": "Successful Response"
           },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectScopeError"
+                },
+                "example": {
+                  "error": {
+                    "code": "auth.insufficient_scope",
+                    "details": {},
+                    "message": "API key lacks a required scope"
+                  }
+                }
+              }
+            },
+            "description": "API key lacks a required scope."
+          },
           "422": {
             "content": {
               "application/json": {
@@ -2030,6 +3077,9 @@
         "summary": "Update an endpoint",
         "tags": [
           "endpoints"
+        ],
+        "x-required-scopes": [
+          "endpoint:write"
         ]
       }
     },
@@ -2117,6 +3167,23 @@
             },
             "description": "Successful Response"
           },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectScopeError"
+                },
+                "example": {
+                  "error": {
+                    "code": "auth.insufficient_scope",
+                    "details": {},
+                    "message": "API key lacks a required scope"
+                  }
+                }
+              }
+            },
+            "description": "API key lacks a required scope."
+          },
           "422": {
             "content": {
               "application/json": {
@@ -2132,7 +3199,10 @@
         "tags": [
           "events"
         ],
-        "description": "Returns one page of events. Pass the next cursor back unchanged to retrieve the following page."
+        "description": "Returns one page of events. Pass the next cursor back unchanged to retrieve the following page.",
+        "x-required-scopes": [
+          "event:read"
+        ]
       }
     },
     "/v1/events/{event_id}": {
@@ -2160,6 +3230,23 @@
             },
             "description": "Successful Response"
           },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectScopeError"
+                },
+                "example": {
+                  "error": {
+                    "code": "auth.insufficient_scope",
+                    "details": {},
+                    "message": "API key lacks a required scope"
+                  }
+                }
+              }
+            },
+            "description": "API key lacks a required scope."
+          },
           "422": {
             "content": {
               "application/json": {
@@ -2174,6 +3261,9 @@
         "summary": "Get an event",
         "tags": [
           "events"
+        ],
+        "x-required-scopes": [
+          "event:read"
         ]
       }
     },
@@ -2205,6 +3295,23 @@
             },
             "description": "Successful Response"
           },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectScopeError"
+                },
+                "example": {
+                  "error": {
+                    "code": "auth.insufficient_scope",
+                    "details": {},
+                    "message": "API key lacks a required scope"
+                  }
+                }
+              }
+            },
+            "description": "API key lacks a required scope."
+          },
           "422": {
             "content": {
               "application/json": {
@@ -2219,6 +3326,9 @@
         "summary": "List delivery attempts",
         "tags": [
           "events"
+        ],
+        "x-required-scopes": [
+          "event:read"
         ]
       }
     },
@@ -2247,6 +3357,23 @@
             },
             "description": "Successful Response"
           },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectScopeError"
+                },
+                "example": {
+                  "error": {
+                    "code": "auth.insufficient_scope",
+                    "details": {},
+                    "message": "API key lacks a required scope"
+                  }
+                }
+              }
+            },
+            "description": "API key lacks a required scope."
+          },
           "422": {
             "content": {
               "application/json": {
@@ -2262,7 +3389,1122 @@
         "tags": [
           "events"
         ],
-        "description": "Requests another delivery for an event in your project. A queued replay does not confirm delivery. If the event cannot be found in your project, the API returns 404."
+        "description": "Requests another delivery for an event in your project. A queued replay does not confirm delivery. If the event cannot be found in your project, the API returns 404.",
+        "x-required-scopes": [
+          "event:write"
+        ]
+      }
+    },
+    "/v1/hosted-mailboxes": {
+      "get": {
+        "operationId": "listHostedMailboxes",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/HostedMailboxOut"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectScopeError"
+                },
+                "example": {
+                  "error": {
+                    "code": "auth.insufficient_scope",
+                    "details": {},
+                    "message": "API key lacks a required scope"
+                  }
+                }
+              }
+            },
+            "description": "API key lacks a required scope."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List hosted mailboxes and addresses",
+        "tags": [
+          "hosted-mailboxes"
+        ],
+        "x-required-scopes": [
+          "mailbox:read"
+        ]
+      },
+      "post": {
+        "operationId": "createHostedMailbox",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HostedMailboxCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HostedMailboxOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectScopeError"
+                },
+                "example": {
+                  "error": {
+                    "code": "auth.insufficient_scope",
+                    "details": {},
+                    "message": "API key lacks a required scope"
+                  }
+                }
+              }
+            },
+            "description": "API key lacks a required scope."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create a hosted mailbox",
+        "tags": [
+          "hosted-mailboxes"
+        ],
+        "x-required-scopes": [
+          "mailbox:write"
+        ]
+      }
+    },
+    "/v1/hosted-mailboxes/addresses/{inbound_address_id}": {
+      "patch": {
+        "operationId": "updateHostedMailboxAddress",
+        "parameters": [
+          {
+            "description": "Inbound address id",
+            "in": "path",
+            "name": "inbound_address_id",
+            "required": true,
+            "schema": {
+              "description": "Inbound address id",
+              "format": "uuid",
+              "title": "Inbound Address Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HostedAliasUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HostedAliasOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectScopeError"
+                },
+                "example": {
+                  "error": {
+                    "code": "auth.insufficient_scope",
+                    "details": {},
+                    "message": "API key lacks a required scope"
+                  }
+                }
+              }
+            },
+            "description": "API key lacks a required scope."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update a hosted mailbox address",
+        "tags": [
+          "hosted-mailboxes"
+        ],
+        "x-required-scopes": [
+          "mailbox:write"
+        ]
+      },
+      "delete": {
+        "operationId": "deleteHostedMailboxAddress",
+        "parameters": [
+          {
+            "description": "Inbound address id",
+            "in": "path",
+            "name": "inbound_address_id",
+            "required": true,
+            "schema": {
+              "description": "Inbound address id",
+              "format": "uuid",
+              "title": "Inbound Address Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "boolean"
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectScopeError"
+                },
+                "example": {
+                  "error": {
+                    "code": "auth.insufficient_scope",
+                    "details": {},
+                    "message": "API key lacks a required scope"
+                  }
+                }
+              }
+            },
+            "description": "API key lacks a required scope."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete a hosted mailbox address",
+        "tags": [
+          "hosted-mailboxes"
+        ],
+        "x-required-scopes": [
+          "mailbox:write"
+        ]
+      }
+    },
+    "/v1/hosted-mailboxes/{hosted_mailbox_id}": {
+      "patch": {
+        "operationId": "updateHostedMailbox",
+        "parameters": [
+          {
+            "description": "Hosted mailbox id",
+            "in": "path",
+            "name": "hosted_mailbox_id",
+            "required": true,
+            "schema": {
+              "description": "Hosted mailbox id",
+              "format": "uuid",
+              "title": "Hosted Mailbox Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HostedMailboxUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HostedMailboxOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectScopeError"
+                },
+                "example": {
+                  "error": {
+                    "code": "auth.insufficient_scope",
+                    "details": {},
+                    "message": "API key lacks a required scope"
+                  }
+                }
+              }
+            },
+            "description": "API key lacks a required scope."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update a hosted mailbox",
+        "tags": [
+          "hosted-mailboxes"
+        ],
+        "x-required-scopes": [
+          "mailbox:write"
+        ]
+      }
+    },
+    "/v1/hosted-mailboxes/{hosted_mailbox_id}/addresses": {
+      "post": {
+        "operationId": "createHostedMailboxAddress",
+        "parameters": [
+          {
+            "description": "Hosted mailbox id",
+            "in": "path",
+            "name": "hosted_mailbox_id",
+            "required": true,
+            "schema": {
+              "description": "Hosted mailbox id",
+              "format": "uuid",
+              "title": "Hosted Mailbox Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HostedAliasCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HostedAliasOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectScopeError"
+                },
+                "example": {
+                  "error": {
+                    "code": "auth.insufficient_scope",
+                    "details": {},
+                    "message": "API key lacks a required scope"
+                  }
+                }
+              }
+            },
+            "description": "API key lacks a required scope."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create a hosted mailbox address",
+        "tags": [
+          "hosted-mailboxes"
+        ],
+        "x-required-scopes": [
+          "mailbox:write"
+        ]
+      }
+    },
+    "/v1/mailboxes": {
+      "get": {
+        "operationId": "listMailboxes",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/MailboxItem"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectScopeError"
+                },
+                "example": {
+                  "error": {
+                    "code": "auth.insufficient_scope",
+                    "details": {},
+                    "message": "API key lacks a required scope"
+                  }
+                }
+              }
+            },
+            "description": "API key lacks a required scope."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List connected mailboxes",
+        "tags": [
+          "mailboxes"
+        ],
+        "x-required-scopes": [
+          "mailbox:read"
+        ]
+      },
+      "post": {
+        "operationId": "createMailbox",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "discriminator": {
+                  "mapping": {
+                    "gmail": "#/components/schemas/GmailCreateRequest",
+                    "hosted": "#/components/schemas/HostedCreateRequest",
+                    "imap": "#/components/schemas/ImapCreateRequest"
+                  },
+                  "propertyName": "type"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/ImapCreateRequest"
+                  },
+                  {
+                    "$ref": "#/components/schemas/HostedCreateRequest"
+                  },
+                  {
+                    "$ref": "#/components/schemas/GmailCreateRequest"
+                  }
+                ],
+                "title": "Req"
+              },
+              "examples": {
+                "imap": {
+                  "value": {
+                    "type": "imap",
+                    "host": "imap.example.test",
+                    "username": "inbox@example.test",
+                    "password": "REPLACE_WITH_PASSWORD"
+                  }
+                },
+                "gmail": {
+                  "value": {
+                    "type": "gmail",
+                    "username": "inbox@example.test"
+                  }
+                },
+                "hosted": {
+                  "value": {
+                    "type": "hosted",
+                    "host": "imap.example.test",
+                    "username": "inbox@example.test",
+                    "password": "REPLACE_WITH_PASSWORD"
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailboxItem"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectScopeError"
+                },
+                "example": {
+                  "error": {
+                    "code": "auth.insufficient_scope",
+                    "details": {},
+                    "message": "API key lacks a required scope"
+                  }
+                }
+              }
+            },
+            "description": "API key lacks a required scope."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create a mailbox connection",
+        "tags": [
+          "mailboxes"
+        ],
+        "x-required-scopes": [
+          "mailbox:write"
+        ]
+      }
+    },
+    "/v1/mailboxes/{mailbox_id}": {
+      "patch": {
+        "operationId": "updateMailbox",
+        "parameters": [
+          {
+            "description": "Mailbox ID",
+            "in": "path",
+            "name": "mailbox_id",
+            "required": true,
+            "schema": {
+              "description": "Mailbox ID",
+              "title": "Mailbox Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/UpdateMailboxRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Req"
+              },
+              "example": {
+                "enabled": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailboxItem"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectScopeError"
+                },
+                "example": {
+                  "error": {
+                    "code": "auth.insufficient_scope",
+                    "details": {},
+                    "message": "API key lacks a required scope"
+                  }
+                }
+              }
+            },
+            "description": "API key lacks a required scope."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update a mailbox connection",
+        "tags": [
+          "mailboxes"
+        ],
+        "x-required-scopes": [
+          "mailbox:write"
+        ]
+      },
+      "delete": {
+        "operationId": "deleteMailbox",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "mailbox_id",
+            "required": true,
+            "schema": {
+              "title": "Mailbox Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "boolean"
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectScopeError"
+                },
+                "example": {
+                  "error": {
+                    "code": "auth.insufficient_scope",
+                    "details": {},
+                    "message": "API key lacks a required scope"
+                  }
+                }
+              }
+            },
+            "description": "API key lacks a required scope."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete a mailbox connection",
+        "tags": [
+          "mailboxes"
+        ],
+        "x-required-scopes": [
+          "mailbox:write"
+        ]
+      }
+    },
+    "/v1/mailboxes/{mailbox_id}/backfill": {
+      "get": {
+        "operationId": "getMailboxBackfill",
+        "parameters": [
+          {
+            "description": "Mailbox ID",
+            "in": "path",
+            "name": "mailbox_id",
+            "required": true,
+            "schema": {
+              "description": "Mailbox ID",
+              "format": "uuid",
+              "title": "Mailbox Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BackfillStatus"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectScopeError"
+                },
+                "example": {
+                  "error": {
+                    "code": "auth.insufficient_scope",
+                    "details": {},
+                    "message": "API key lacks a required scope"
+                  }
+                }
+              }
+            },
+            "description": "API key lacks a required scope."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get mailbox backfill status",
+        "tags": [
+          "mailboxes"
+        ],
+        "x-required-scopes": [
+          "mailbox:read"
+        ]
+      },
+      "post": {
+        "operationId": "startMailboxBackfill",
+        "parameters": [
+          {
+            "description": "Mailbox ID",
+            "in": "path",
+            "name": "mailbox_id",
+            "required": true,
+            "schema": {
+              "description": "Mailbox ID",
+              "format": "uuid",
+              "title": "Mailbox Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/BackfillRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Req"
+              },
+              "example": {
+                "days": 7
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BackfillStatus"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectScopeError"
+                },
+                "example": {
+                  "error": {
+                    "code": "auth.insufficient_scope",
+                    "details": {},
+                    "message": "API key lacks a required scope"
+                  }
+                }
+              }
+            },
+            "description": "API key lacks a required scope."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Start a mailbox backfill",
+        "tags": [
+          "mailboxes"
+        ],
+        "x-required-scopes": [
+          "mailbox:write"
+        ]
+      }
+    },
+    "/v1/mailboxes/{mailbox_id}/backfill:cancel": {
+      "post": {
+        "operationId": "cancelMailboxBackfill",
+        "parameters": [
+          {
+            "description": "Mailbox ID",
+            "in": "path",
+            "name": "mailbox_id",
+            "required": true,
+            "schema": {
+              "description": "Mailbox ID",
+              "format": "uuid",
+              "title": "Mailbox Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BackfillStatus"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectScopeError"
+                },
+                "example": {
+                  "error": {
+                    "code": "auth.insufficient_scope",
+                    "details": {},
+                    "message": "API key lacks a required scope"
+                  }
+                }
+              }
+            },
+            "description": "API key lacks a required scope."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Cancel a mailbox backfill",
+        "tags": [
+          "mailboxes"
+        ],
+        "x-required-scopes": [
+          "mailbox:write"
+        ]
+      }
+    },
+    "/v1/mailboxes/{mailbox_id}/backfill:pause": {
+      "post": {
+        "operationId": "pauseMailboxBackfill",
+        "parameters": [
+          {
+            "description": "Mailbox ID",
+            "in": "path",
+            "name": "mailbox_id",
+            "required": true,
+            "schema": {
+              "description": "Mailbox ID",
+              "format": "uuid",
+              "title": "Mailbox Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BackfillStatus"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectScopeError"
+                },
+                "example": {
+                  "error": {
+                    "code": "auth.insufficient_scope",
+                    "details": {},
+                    "message": "API key lacks a required scope"
+                  }
+                }
+              }
+            },
+            "description": "API key lacks a required scope."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Pause a mailbox backfill",
+        "tags": [
+          "mailboxes"
+        ],
+        "x-required-scopes": [
+          "mailbox:write"
+        ]
+      }
+    },
+    "/v1/mailboxes/{mailbox_id}/backfill:resume": {
+      "post": {
+        "operationId": "resumeMailboxBackfill",
+        "parameters": [
+          {
+            "description": "Mailbox ID",
+            "in": "path",
+            "name": "mailbox_id",
+            "required": true,
+            "schema": {
+              "description": "Mailbox ID",
+              "format": "uuid",
+              "title": "Mailbox Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BackfillStatus"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectScopeError"
+                },
+                "example": {
+                  "error": {
+                    "code": "auth.insufficient_scope",
+                    "details": {},
+                    "message": "API key lacks a required scope"
+                  }
+                }
+              }
+            },
+            "description": "API key lacks a required scope."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Resume a mailbox backfill",
+        "tags": [
+          "mailboxes"
+        ],
+        "x-required-scopes": [
+          "mailbox:write"
+        ]
+      }
+    },
+    "/v1/mailboxes/{mailbox_id}:test": {
+      "post": {
+        "operationId": "testMailbox",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "mailbox_id",
+            "required": true,
+            "schema": {
+              "title": "Mailbox Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailboxTestResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectScopeError"
+                },
+                "example": {
+                  "error": {
+                    "code": "auth.insufficient_scope",
+                    "details": {},
+                    "message": "API key lacks a required scope"
+                  }
+                }
+              }
+            },
+            "description": "API key lacks a required scope."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Test a mailbox connection",
+        "tags": [
+          "mailboxes"
+        ],
+        "x-required-scopes": [
+          "mailbox:write"
+        ]
       }
     },
     "/v1/messages/{message_id}/attachments/{attachment_id}/url": {
@@ -2333,6 +4575,23 @@
             },
             "description": "Successful Response"
           },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectScopeError"
+                },
+                "example": {
+                  "error": {
+                    "code": "auth.insufficient_scope",
+                    "details": {},
+                    "message": "API key lacks a required scope"
+                  }
+                }
+              }
+            },
+            "description": "API key lacks a required scope."
+          },
           "422": {
             "content": {
               "application/json": {
@@ -2348,7 +4607,10 @@
         "tags": [
           "messages"
         ],
-        "description": "Returns a time-limited URL and instructions for downloading an attachment. Use the supplied method and headers when making the download request."
+        "description": "Returns a time-limited URL and instructions for downloading an attachment. Use the supplied method and headers when making the download request.",
+        "x-required-scopes": [
+          "attachment:read"
+        ]
       }
     },
     "/v1/onboarding/chat-route-pairs": {
@@ -2391,6 +4653,23 @@
             },
             "description": "Created one or both resources."
           },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectScopeError"
+                },
+                "example": {
+                  "error": {
+                    "code": "auth.insufficient_scope",
+                    "details": {},
+                    "message": "API key lacks a required scope"
+                  }
+                }
+              }
+            },
+            "description": "API key lacks a required scope."
+          },
           "422": {
             "content": {
               "application/json": {
@@ -2406,7 +4685,11 @@
         "tags": [
           "onboarding"
         ],
-        "description": "Returns 200 when both resources are reused and 201 when at least one resource is created."
+        "description": "Returns 200 when both resources are reused and 201 when at least one resource is created.",
+        "x-required-scopes": [
+          "endpoint:write",
+          "route:write"
+        ]
       }
     },
     "/v1/onboarding/https-route-pairs": {
@@ -2447,6 +4730,23 @@
             },
             "description": "Created one or both resources."
           },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectScopeError"
+                },
+                "example": {
+                  "error": {
+                    "code": "auth.insufficient_scope",
+                    "details": {},
+                    "message": "API key lacks a required scope"
+                  }
+                }
+              }
+            },
+            "description": "API key lacks a required scope."
+          },
           "422": {
             "content": {
               "application/json": {
@@ -2462,7 +4762,11 @@
         "tags": [
           "onboarding"
         ],
-        "description": "Returns 200 when both resources are reused and 201 when at least one resource is created."
+        "description": "Returns 200 when both resources are reused and 201 when at least one resource is created.",
+        "x-required-scopes": [
+          "endpoint:write",
+          "route:write"
+        ]
       }
     },
     "/v1/project/api-key/reset": {
@@ -2510,6 +4814,23 @@
             },
             "description": "Missing, invalid, or disabled API key."
           },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectScopeError"
+                },
+                "example": {
+                  "error": {
+                    "code": "auth.insufficient_scope",
+                    "details": {},
+                    "message": "API key lacks a required scope"
+                  }
+                }
+              }
+            },
+            "description": "API key lacks a required scope."
+          },
           "422": {
             "content": {
               "application/json": {
@@ -2525,7 +4846,10 @@
         "tags": [
           "projects"
         ],
-        "description": "Creates a replacement key and disables all previously enabled keys, including the calling key. Save the replacement secret securely from this response because it is returned only once. If the response is lost, the reset may have succeeded and the replacement secret cannot be retrieved. Check the project's key state before requesting another reset."
+        "description": "Creates a replacement key and disables all previously enabled keys, including the calling key. Save the replacement secret securely from this response because it is returned only once. If the response is lost, the reset may have succeeded and the replacement secret cannot be retrieved. Check the project's key state before requesting another reset. The replacement key has project:admin access.",
+        "x-required-scopes": [
+          "project:admin"
+        ]
       }
     },
     "/v1/project/api-keys": {
@@ -2556,6 +4880,23 @@
             },
             "description": "Missing, invalid, or disabled API key."
           },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectScopeError"
+                },
+                "example": {
+                  "error": {
+                    "code": "auth.insufficient_scope",
+                    "details": {},
+                    "message": "API key lacks a required scope"
+                  }
+                }
+              }
+            },
+            "description": "API key lacks a required scope."
+          },
           "422": {
             "content": {
               "application/json": {
@@ -2571,7 +4912,10 @@
         "tags": [
           "projects"
         ],
-        "description": "Returns project API key metadata, including each key's ID, label, and enabled state. Plaintext secrets are excluded."
+        "description": "Returns project API key metadata, including each key's ID, label, and enabled state. Plaintext secrets are excluded. Includes each key’s explicitly granted scopes.",
+        "x-required-scopes": [
+          "project:read"
+        ]
       },
       "post": {
         "operationId": "createApiKey",
@@ -2582,7 +4926,10 @@
                 "$ref": "#/components/schemas/ProjectApiKeyCreateRequest"
               },
               "example": {
-                "name": "Example automation"
+                "name": "Example automation",
+                "scopes": [
+                  "event:read"
+                ]
               }
             }
           },
@@ -2627,6 +4974,23 @@
             },
             "description": "Missing, invalid, or disabled API key."
           },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectScopeError"
+                },
+                "example": {
+                  "error": {
+                    "code": "auth.insufficient_scope",
+                    "details": {},
+                    "message": "API key lacks a required scope"
+                  }
+                }
+              }
+            },
+            "description": "API key lacks a required scope."
+          },
           "422": {
             "content": {
               "application/json": {
@@ -2642,7 +5006,10 @@
         "tags": [
           "projects"
         ],
-        "description": "Creates an additional API key with the supplied name. Existing enabled keys remain usable. Save the new secret securely from this response because it is returned only once."
+        "description": "Creates an additional API key with the supplied name. Existing enabled keys remain usable. Save the new secret securely from this response because it is returned only once. Supply at least one explicit scope. The selected grants are fixed at creation.",
+        "x-required-scopes": [
+          "project:admin"
+        ]
       }
     },
     "/v1/project/api-keys/{api_key_id}": {
@@ -2678,6 +5045,23 @@
             },
             "description": "Missing, invalid, or disabled API key."
           },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectScopeError"
+                },
+                "example": {
+                  "error": {
+                    "code": "auth.insufficient_scope",
+                    "details": {},
+                    "message": "API key lacks a required scope"
+                  }
+                }
+              }
+            },
+            "description": "API key lacks a required scope."
+          },
           "404": {
             "content": {
               "application/json": {
@@ -2707,7 +5091,10 @@
         "tags": [
           "projects"
         ],
-        "description": "Disables the specified API key in the calling project. The disabled key can no longer authenticate API requests."
+        "description": "Disables the specified API key in the calling project. The disabled key can no longer authenticate API requests.",
+        "x-required-scopes": [
+          "project:admin"
+        ]
       },
       "patch": {
         "operationId": "renameApiKey",
@@ -2772,6 +5159,23 @@
             },
             "description": "Missing, invalid, or disabled API key."
           },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectScopeError"
+                },
+                "example": {
+                  "error": {
+                    "code": "auth.insufficient_scope",
+                    "details": {},
+                    "message": "API key lacks a required scope"
+                  }
+                }
+              }
+            },
+            "description": "API key lacks a required scope."
+          },
           "404": {
             "content": {
               "application/json": {
@@ -2801,7 +5205,10 @@
         "tags": [
           "projects"
         ],
-        "description": "Changes the label of the specified API key and returns its updated metadata."
+        "description": "Changes the label of the specified API key and returns its updated metadata. Renaming preserves the existing scope grants.",
+        "x-required-scopes": [
+          "project:admin"
+        ]
       }
     },
     "/v1/project/signing-secret": {
@@ -2832,6 +5239,23 @@
             },
             "description": "Missing, invalid, or disabled API key."
           },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectScopeError"
+                },
+                "example": {
+                  "error": {
+                    "code": "auth.insufficient_scope",
+                    "details": {},
+                    "message": "API key lacks a required scope"
+                  }
+                }
+              }
+            },
+            "description": "API key lacks a required scope."
+          },
           "404": {
             "content": {
               "application/json": {
@@ -2861,7 +5285,10 @@
         "tags": [
           "projects"
         ],
-        "description": "Returns the active and pending signing-secret metadata. Each entry is null when that signing secret is absent. Plaintext secrets are available only in the response that creates them."
+        "description": "Returns the active and pending signing-secret metadata. Each entry is null when that signing secret is absent. Plaintext secrets are available only in the response that creates them.",
+        "x-required-scopes": [
+          "project:read"
+        ]
       }
     },
     "/v1/project/signing-secret/activate": {
@@ -2892,6 +5319,23 @@
             },
             "description": "Missing, invalid, or disabled API key."
           },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectScopeError"
+                },
+                "example": {
+                  "error": {
+                    "code": "auth.insufficient_scope",
+                    "details": {},
+                    "message": "API key lacks a required scope"
+                  }
+                }
+              }
+            },
+            "description": "API key lacks a required scope."
+          },
           "404": {
             "content": {
               "application/json": {
@@ -2921,7 +5365,10 @@
         "tags": [
           "projects"
         ],
-        "description": "Activates the pending signing secret and updates project routes to use it. Returns the activated secret's metadata, the retired key identifier if there was one, and the number of routes updated."
+        "description": "Activates the pending signing secret and updates project routes to use it. Returns the activated secret's metadata, the retired key identifier if there was one, and the number of routes updated.",
+        "x-required-scopes": [
+          "project:admin"
+        ]
       }
     },
     "/v1/project/signing-secret/pending": {
@@ -2944,6 +5391,23 @@
               }
             },
             "description": "Missing, invalid, or disabled API key."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectScopeError"
+                },
+                "example": {
+                  "error": {
+                    "code": "auth.insufficient_scope",
+                    "details": {},
+                    "message": "API key lacks a required scope"
+                  }
+                }
+              }
+            },
+            "description": "API key lacks a required scope."
           },
           "404": {
             "content": {
@@ -2974,7 +5438,10 @@
         "tags": [
           "projects"
         ],
-        "description": "Discards the pending signing-secret rotation. The active signing secret continues to sign deliveries."
+        "description": "Discards the pending signing-secret rotation. The active signing secret continues to sign deliveries.",
+        "x-required-scopes": [
+          "project:admin"
+        ]
       }
     },
     "/v1/project/signing-secret/rotate": {
@@ -3036,6 +5503,23 @@
             },
             "description": "Missing, invalid, or disabled API key."
           },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectScopeError"
+                },
+                "example": {
+                  "error": {
+                    "code": "auth.insufficient_scope",
+                    "details": {},
+                    "message": "API key lacks a required scope"
+                  }
+                }
+              }
+            },
+            "description": "API key lacks a required scope."
+          },
           "404": {
             "content": {
               "application/json": {
@@ -3079,7 +5563,10 @@
         "tags": [
           "projects"
         ],
-        "description": "Creates a pending signing secret. Save the plaintext secret securely because it is returned only once. Omit the key identifier to have MailWebhook generate one. Activation requires a separate request. If the rotation response is lost, inspect pending metadata before requesting another rotation."
+        "description": "Creates a pending signing secret. Save the plaintext secret securely because it is returned only once. Omit the key identifier to have MailWebhook generate one. Activation requires a separate request. If the rotation response is lost, inspect pending metadata before requesting another rotation.",
+        "x-required-scopes": [
+          "project:admin"
+        ]
       }
     },
     "/v1/routes": {
@@ -3099,6 +5586,23 @@
             },
             "description": "Successful Response"
           },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectScopeError"
+                },
+                "example": {
+                  "error": {
+                    "code": "auth.insufficient_scope",
+                    "details": {},
+                    "message": "API key lacks a required scope"
+                  }
+                }
+              }
+            },
+            "description": "API key lacks a required scope."
+          },
           "422": {
             "content": {
               "application/json": {
@@ -3113,6 +5617,9 @@
         "summary": "List routes",
         "tags": [
           "routes"
+        ],
+        "x-required-scopes": [
+          "route:read"
         ]
       },
       "post": {
@@ -3138,6 +5645,23 @@
             },
             "description": "Successful Response"
           },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectScopeError"
+                },
+                "example": {
+                  "error": {
+                    "code": "auth.insufficient_scope",
+                    "details": {},
+                    "message": "API key lacks a required scope"
+                  }
+                }
+              }
+            },
+            "description": "API key lacks a required scope."
+          },
           "422": {
             "content": {
               "application/json": {
@@ -3153,7 +5677,10 @@
         "tags": [
           "routes"
         ],
-        "description": "Omit the signing secret key identifier to use the active project signing secret."
+        "description": "Omit the signing secret key identifier to use the active project signing secret.",
+        "x-required-scopes": [
+          "route:write"
+        ]
       }
     },
     "/v1/routes/{route_id}": {
@@ -3175,6 +5702,23 @@
           "204": {
             "description": "Successful Response"
           },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectScopeError"
+                },
+                "example": {
+                  "error": {
+                    "code": "auth.insufficient_scope",
+                    "details": {},
+                    "message": "API key lacks a required scope"
+                  }
+                }
+              }
+            },
+            "description": "API key lacks a required scope."
+          },
           "422": {
             "content": {
               "application/json": {
@@ -3189,6 +5733,9 @@
         "summary": "Delete a route",
         "tags": [
           "routes"
+        ],
+        "x-required-scopes": [
+          "route:write"
         ]
       },
       "get": {
@@ -3216,6 +5763,23 @@
             },
             "description": "Successful Response"
           },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectScopeError"
+                },
+                "example": {
+                  "error": {
+                    "code": "auth.insufficient_scope",
+                    "details": {},
+                    "message": "API key lacks a required scope"
+                  }
+                }
+              }
+            },
+            "description": "API key lacks a required scope."
+          },
           "422": {
             "content": {
               "application/json": {
@@ -3230,6 +5794,9 @@
         "summary": "Get a route",
         "tags": [
           "routes"
+        ],
+        "x-required-scopes": [
+          "route:read"
         ]
       },
       "patch": {
@@ -3270,6 +5837,23 @@
             },
             "description": "Successful Response"
           },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectScopeError"
+                },
+                "example": {
+                  "error": {
+                    "code": "auth.insufficient_scope",
+                    "details": {},
+                    "message": "API key lacks a required scope"
+                  }
+                }
+              }
+            },
+            "description": "API key lacks a required scope."
+          },
           "422": {
             "content": {
               "application/json": {
@@ -3285,7 +5869,10 @@
         "tags": [
           "routes"
         ],
-        "description": "Send the fields you want to update."
+        "description": "Send the fields you want to update.",
+        "x-required-scopes": [
+          "route:write"
+        ]
       }
     }
   },
@@ -3328,10 +5915,18 @@
     {
       "name": "routes",
       "description": "Routing rules and transformation pipelines."
+    },
+    {
+      "name": "mailboxes",
+      "description": "Manage mailbox connections and backfills."
+    },
+    {
+      "name": "hosted-mailboxes",
+      "description": "Manage hosted mailboxes and inbound addresses."
     }
   ],
   "x-mailwebhook-public-api": {
-    "operation_count": 27,
-    "scope_version": "2026-05-01"
+    "operation_count": 43,
+    "scope_version": "2026-12-13"
   }
 }

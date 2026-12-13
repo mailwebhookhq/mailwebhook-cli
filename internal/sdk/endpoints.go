@@ -34,6 +34,9 @@ func newEndpoints(rootSDK *SDK, sdkConfig config.SDKConfiguration, hooks *hooks.
 }
 
 // List endpoints
+// List endpoints
+//
+// Required API key permissions are endpoint:read.
 func (s *Endpoints) List(ctx context.Context, opts ...operations.Option) (*operations.ListEndpointsResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -164,6 +167,31 @@ func (s *Endpoints) List(ctx context.Context, opts ...operations.Option) (*opera
 			}
 			return nil, sdkerrors.NewSDKDefaultError(fmt.Sprintf("unknown content-type received: %s", httpRes.Header.Get("Content-Type")), httpRes.StatusCode, string(rawBody), httpRes)
 		}
+	case httpRes.StatusCode == 403:
+		switch {
+		case utils.MatchContentType(httpRes.Header.Get("Content-Type"), `application/json`):
+			rawBody, err := utils.ConsumeRawBody(httpRes)
+			if err != nil {
+				return nil, err
+			}
+
+			var out sdkerrors.ProjectScopeError
+			if err := utils.UnmarshalJsonFromResponseBody(bytes.NewBuffer(rawBody), &out, ""); err != nil {
+				return nil, sdkerrors.NewResponseValidationError("response did not match the declared error schema", httpRes.StatusCode, string(rawBody), httpRes, err)
+			}
+
+			out.HTTPMeta = components.HTTPMetadata{
+				Request:  req,
+				Response: httpRes,
+			}
+			return nil, &out
+		default:
+			rawBody, err := utils.ConsumeRawBody(httpRes)
+			if err != nil {
+				return nil, err
+			}
+			return nil, sdkerrors.NewSDKDefaultError(fmt.Sprintf("unknown content-type received: %s", httpRes.Header.Get("Content-Type")), httpRes.StatusCode, string(rawBody), httpRes)
+		}
 	case httpRes.StatusCode == 422:
 		switch {
 		case utils.MatchContentType(httpRes.Header.Get("Content-Type"), `application/json`):
@@ -214,6 +242,9 @@ func (s *Endpoints) List(ctx context.Context, opts ...operations.Option) (*opera
 }
 
 // Create an endpoint
+// Create an endpoint
+//
+// Required API key permissions are endpoint:write.
 func (s *Endpoints) Create(ctx context.Context, request components.EndpointCreate, opts ...operations.Option) (*operations.CreateEndpointResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -351,6 +382,31 @@ func (s *Endpoints) Create(ctx context.Context, request components.EndpointCreat
 			}
 			return nil, sdkerrors.NewSDKDefaultError(fmt.Sprintf("unknown content-type received: %s", httpRes.Header.Get("Content-Type")), httpRes.StatusCode, string(rawBody), httpRes)
 		}
+	case httpRes.StatusCode == 403:
+		switch {
+		case utils.MatchContentType(httpRes.Header.Get("Content-Type"), `application/json`):
+			rawBody, err := utils.ConsumeRawBody(httpRes)
+			if err != nil {
+				return nil, err
+			}
+
+			var out sdkerrors.ProjectScopeError
+			if err := utils.UnmarshalJsonFromResponseBody(bytes.NewBuffer(rawBody), &out, ""); err != nil {
+				return nil, sdkerrors.NewResponseValidationError("response did not match the declared error schema", httpRes.StatusCode, string(rawBody), httpRes, err)
+			}
+
+			out.HTTPMeta = components.HTTPMetadata{
+				Request:  req,
+				Response: httpRes,
+			}
+			return nil, &out
+		default:
+			rawBody, err := utils.ConsumeRawBody(httpRes)
+			if err != nil {
+				return nil, err
+			}
+			return nil, sdkerrors.NewSDKDefaultError(fmt.Sprintf("unknown content-type received: %s", httpRes.Header.Get("Content-Type")), httpRes.StatusCode, string(rawBody), httpRes)
+		}
 	case httpRes.StatusCode == 422:
 		switch {
 		case utils.MatchContentType(httpRes.Header.Get("Content-Type"), `application/json`):
@@ -401,6 +457,9 @@ func (s *Endpoints) Create(ctx context.Context, request components.EndpointCreat
 }
 
 // Delete an endpoint
+// Delete an endpoint
+//
+// Required API key permissions are endpoint:write.
 func (s *Endpoints) Delete(ctx context.Context, request operations.DeleteEndpointRequest, opts ...operations.Option) (*operations.DeleteEndpointResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -504,6 +563,31 @@ func (s *Endpoints) Delete(ctx context.Context, request operations.DeleteEndpoin
 		} else if _, err := utils.ConsumeRawBody(httpRes); err != nil {
 			return nil, err
 		}
+	case httpRes.StatusCode == 403:
+		switch {
+		case utils.MatchContentType(httpRes.Header.Get("Content-Type"), `application/json`):
+			rawBody, err := utils.ConsumeRawBody(httpRes)
+			if err != nil {
+				return nil, err
+			}
+
+			var out sdkerrors.ProjectScopeError
+			if err := utils.UnmarshalJsonFromResponseBody(bytes.NewBuffer(rawBody), &out, ""); err != nil {
+				return nil, sdkerrors.NewResponseValidationError("response did not match the declared error schema", httpRes.StatusCode, string(rawBody), httpRes, err)
+			}
+
+			out.HTTPMeta = components.HTTPMetadata{
+				Request:  req,
+				Response: httpRes,
+			}
+			return nil, &out
+		default:
+			rawBody, err := utils.ConsumeRawBody(httpRes)
+			if err != nil {
+				return nil, err
+			}
+			return nil, sdkerrors.NewSDKDefaultError(fmt.Sprintf("unknown content-type received: %s", httpRes.Header.Get("Content-Type")), httpRes.StatusCode, string(rawBody), httpRes)
+		}
 	case httpRes.StatusCode == 422:
 		switch {
 		case utils.MatchContentType(httpRes.Header.Get("Content-Type"), `application/json`):
@@ -554,6 +638,9 @@ func (s *Endpoints) Delete(ctx context.Context, request operations.DeleteEndpoin
 }
 
 // Get an endpoint
+// Get an endpoint
+//
+// Required API key permissions are endpoint:read.
 func (s *Endpoints) Get(ctx context.Context, request operations.GetEndpointRequest, opts ...operations.Option) (*operations.GetEndpointResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -684,6 +771,31 @@ func (s *Endpoints) Get(ctx context.Context, request operations.GetEndpointReque
 			}
 			return nil, sdkerrors.NewSDKDefaultError(fmt.Sprintf("unknown content-type received: %s", httpRes.Header.Get("Content-Type")), httpRes.StatusCode, string(rawBody), httpRes)
 		}
+	case httpRes.StatusCode == 403:
+		switch {
+		case utils.MatchContentType(httpRes.Header.Get("Content-Type"), `application/json`):
+			rawBody, err := utils.ConsumeRawBody(httpRes)
+			if err != nil {
+				return nil, err
+			}
+
+			var out sdkerrors.ProjectScopeError
+			if err := utils.UnmarshalJsonFromResponseBody(bytes.NewBuffer(rawBody), &out, ""); err != nil {
+				return nil, sdkerrors.NewResponseValidationError("response did not match the declared error schema", httpRes.StatusCode, string(rawBody), httpRes, err)
+			}
+
+			out.HTTPMeta = components.HTTPMetadata{
+				Request:  req,
+				Response: httpRes,
+			}
+			return nil, &out
+		default:
+			rawBody, err := utils.ConsumeRawBody(httpRes)
+			if err != nil {
+				return nil, err
+			}
+			return nil, sdkerrors.NewSDKDefaultError(fmt.Sprintf("unknown content-type received: %s", httpRes.Header.Get("Content-Type")), httpRes.StatusCode, string(rawBody), httpRes)
+		}
 	case httpRes.StatusCode == 422:
 		switch {
 		case utils.MatchContentType(httpRes.Header.Get("Content-Type"), `application/json`):
@@ -734,6 +846,9 @@ func (s *Endpoints) Get(ctx context.Context, request operations.GetEndpointReque
 }
 
 // Update an endpoint
+// Update an endpoint
+//
+// Required API key permissions are endpoint:write.
 func (s *Endpoints) Update(ctx context.Context, request operations.UpdateEndpointRequest, opts ...operations.Option) (*operations.UpdateEndpointResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -864,6 +979,31 @@ func (s *Endpoints) Update(ctx context.Context, request operations.UpdateEndpoin
 
 				res.EndpointOut = &out
 			}
+		default:
+			rawBody, err := utils.ConsumeRawBody(httpRes)
+			if err != nil {
+				return nil, err
+			}
+			return nil, sdkerrors.NewSDKDefaultError(fmt.Sprintf("unknown content-type received: %s", httpRes.Header.Get("Content-Type")), httpRes.StatusCode, string(rawBody), httpRes)
+		}
+	case httpRes.StatusCode == 403:
+		switch {
+		case utils.MatchContentType(httpRes.Header.Get("Content-Type"), `application/json`):
+			rawBody, err := utils.ConsumeRawBody(httpRes)
+			if err != nil {
+				return nil, err
+			}
+
+			var out sdkerrors.ProjectScopeError
+			if err := utils.UnmarshalJsonFromResponseBody(bytes.NewBuffer(rawBody), &out, ""); err != nil {
+				return nil, sdkerrors.NewResponseValidationError("response did not match the declared error schema", httpRes.StatusCode, string(rawBody), httpRes, err)
+			}
+
+			out.HTTPMeta = components.HTTPMetadata{
+				Request:  req,
+				Response: httpRes,
+			}
+			return nil, &out
 		default:
 			rawBody, err := utils.ConsumeRawBody(httpRes)
 			if err != nil {

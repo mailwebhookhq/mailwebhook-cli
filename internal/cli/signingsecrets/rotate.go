@@ -19,7 +19,7 @@ func initRotateCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "rotate",
 		Short:   "Create a pending signing secret",
-		Long:    "Creates a pending signing secret. Save the plaintext secret securely because it is returned only once. Omit the key identifier to have MailWebhook generate one. Activation requires a separate request. If the rotation response is lost, inspect pending metadata before requesting another rotation.",
+		Long:    "Creates a pending signing secret. Save the plaintext secret securely because it is returned only once. Omit the key identifier to have MailWebhook generate one. Activation requires a separate request. If the rotation response is lost, inspect pending metadata before requesting another rotation.\n\nRequired API key permissions are project:admin.",
 		Example: "  mailwebhook signing-secrets rotate",
 		Args:    cobra.NoArgs,
 		RunE:    runRotateCmd,

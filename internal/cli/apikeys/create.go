@@ -18,6 +18,7 @@ import (
 
 var createCmdMeta = []flagutil.FlagMeta{
 	{FlagName: "name", Shorthand: "n", FieldPath: "Name", Kind: flagutil.FlagKindString, Required: true, MinLength: 1, HasMaxLength: true, MaxLength: 200, Description: "Human-readable label for the new API key. [required]"},
+	{FlagName: "scopes", Shorthand: "s", FieldPath: "Scopes", Kind: flagutil.FlagKindStringArray, Required: true, EnumValues: []string{"project:admin", "project:read", "mailbox:read", "mailbox:write", "endpoint:read", "endpoint:write", "route:read", "route:write", "event:read", "event:write", "attachment:read"}, Description: "Select at least one grant. Names are case-sensitive. Repeats count once. (options: project:admin, project:read, mailbox:read, mailbox:write, endpoint:read, endpoint:write, route:read, route:write, event:read, event:write, attachment:read) [required]"},
 }
 
 // initCreateCmd initializes the create command.
@@ -25,8 +26,8 @@ func initCreateCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "create",
 		Short:   "Create a project API key",
-		Long:    "Creates an additional API key with the supplied name. Existing enabled keys remain usable. Save the new secret securely from this response because it is returned only once.",
-		Example: "  mailwebhook api-keys create --name 'Example automation'",
+		Long:    "Creates an additional API key with the supplied name. Existing enabled keys remain usable. Save the new secret securely from this response because it is returned only once. Supply at least one explicit scope. The selected grants are fixed at creation.\n\nRequired API key permissions are project:admin.",
+		Example: "  mailwebhook api-keys create --name 'Example automation' --scopes event:read",
 		Args:    cobra.NoArgs,
 		RunE:    runCreateCmd,
 		Annotations: map[string]string{

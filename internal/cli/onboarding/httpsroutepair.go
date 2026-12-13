@@ -31,7 +31,7 @@ func initHttpsRoutePairCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "https-route-pair",
 		Short:   "Create or reuse an HTTPS route pair",
-		Long:    "Returns 200 when both resources are reused and 201 when at least one resource is created.",
+		Long:    "Returns 200 when both resources are reused and 201 when at least one resource is created.\n\nRequired API key permissions are endpoint:write, route:write.",
 		Example: "  mailwebhook onboarding https-route-pair --endpoint-url https://receiver.example.com/mailwebhook --route-name 'Example webhook'",
 		Args:    cobra.NoArgs,
 		RunE:    runHttpsRoutePairCmd,

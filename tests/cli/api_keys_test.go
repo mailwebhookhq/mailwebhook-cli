@@ -3,6 +3,7 @@
 package cli_test
 
 import (
+	"encoding/json"
 	"io"
 	"net/http"
 	"net/url"
@@ -19,15 +20,16 @@ const (
 	apiKeyCreateValue = "fixture-one-time-created-key"
 	apiKeyResetValue  = "fixture-one-time-replacement-key"
 	apiKeyMetadata    = `"id":"` + apiKeyFixtureID + `","created_at":"2026-01-02T03:04:05Z","last_used_at":null`
-	activeKeyMetadata = apiKeyMetadata + `,"enabled":true,"disabled_at":null,"disabled_reason":null,"disabled_by":null`
+	apiKeyGrants      = `["event:read","mailbox:write"]`
+	activeKeyMetadata = apiKeyMetadata + `,"scopes":` + apiKeyGrants + `,"enabled":true,"disabled_at":null,"disabled_reason":null,"disabled_by":null`
 	createdKey        = `{"api_key":{` + activeKeyMetadata + `,"name":"Automation","secret":"` + apiKeyCreateValue + `"}}`
 	resetKey          = `{"api_key":{"id":"` + apiKeyFixtureID + `","name":"replacement","secret":"` + apiKeyResetValue + `"}}`
 )
 
-// TestOperation_listApiKeys checks metadata for enabled and disabled keys and a rejected credential.
+// TestOperation_listApiKeys checks explicit grants for enabled and disabled keys and authentication errors.
 func TestOperation_listApiKeys(t *testing.T) {
 	t.Run("metadata only", func(t *testing.T) {
-		const disabled = `{"id":"73a24392-664a-4f5b-8203-d549507b92d8","name":"Retired","created_at":"2026-01-01T03:04:05Z","last_used_at":null,"enabled":false,"disabled_at":"2026-01-02T03:04:05Z","disabled_reason":null,"disabled_by":null}`
+		const disabled = `{"id":"73a24392-664a-4f5b-8203-d549507b92d8","name":"Retired","scopes":["route:read"],"created_at":"2026-01-01T03:04:05Z","last_used_at":null,"enabled":false,"disabled_at":"2026-01-02T03:04:05Z","disabled_reason":null,"disabled_by":null}`
 		const response = `{"api_keys":[{` + activeKeyMetadata + `,"name":"Automation"},` + disabled + `]}`
 		recorder := newHTTPSRecorder(t, func(w http.ResponseWriter, _ *http.Request) {
 			writeJSON(w, http.StatusOK, response)
@@ -45,18 +47,81 @@ func TestOperation_listApiKeys(t *testing.T) {
 		assertFailure(t, got, message)
 		requireGET(t, recorder.requests(), apiKeysPath, url.Values{})
 	})
+	t.Run("insufficient scope", func(t *testing.T) {
+		const message = "API key lacks a required scope"
+		recorder := newHTTPSRecorder(t, func(w http.ResponseWriter, _ *http.Request) {
+			writeJSON(w, http.StatusForbidden,
+				`{"error":{"code":"auth.insufficient_scope","details":{},"message":"`+message+`"}}`)
+		})
+		got := recorder.run(t, fixtureAPIKey, "api-keys", "list", "-o", "json")
+		assertFailure(t, got, message)
+		var diagnostic struct {
+			StatusCode int `json:"status_code"`
+			Error      struct{ Code string }
+		}
+		if err := json.Unmarshal([]byte(got.stderr), &diagnostic); err != nil {
+			t.Fatalf("decode scope denial: %v", err)
+		}
+		if diagnostic.StatusCode != http.StatusForbidden || diagnostic.Error.Code != "auth.insufficient_scope" {
+			t.Errorf("expected the HTTP 403 scope denial, got %q", got.stderr)
+		}
+		requireGET(t, recorder.requests(), apiKeysPath, url.Values{})
+	})
 }
 
 // TestOperation_createApiKey verifies one-time output, diagnostics and local state.
 func TestOperation_createApiKey(t *testing.T) {
-	const body = `{"name":"Automation"}`
-	t.Run("one-time secret", func(t *testing.T) {
-		recorder := newHTTPSRecorder(t, func(w http.ResponseWriter, _ *http.Request) {
-			writeJSON(w, http.StatusCreated, createdKey)
+	const body = `{"name":"Automation","scopes":` + apiKeyGrants + `}`
+	const repeatedGrantBody = `{"name":"Automation","scopes":["mailbox:write","event:read","event:read"]}`
+	for _, test := range []struct {
+		name string
+		args []string
+		body string
+	}{
+		{"repeatable scope flag", []string{"--name", "Automation", "--scopes", "event:read", "--scopes", "mailbox:write"}, body},
+		{"JSON body with repeated grants", []string{"--body", repeatedGrantBody}, repeatedGrantBody},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			recorder := newHTTPSRecorder(t, func(w http.ResponseWriter, _ *http.Request) {
+				writeJSON(w, http.StatusCreated, createdKey)
+			})
+			args := append([]string{"api-keys", "create", "--debug", "-o", "json"}, test.args...)
+			got := runWithUnchangedCredentialConfig(t, recorder, nil, args...)
+			requireOneTimeSecretOutput(t, got, createdKey, apiKeyCreateValue)
+			requireMutationRequest(t, recorder.requests(), http.MethodPost, apiKeysPath, test.body)
 		})
-		got := runWithUnchangedCredentialConfig(t, recorder, nil, "api-keys", "create", "--name", "Automation", "--debug", "-o", "json")
-		requireOneTimeSecretOutput(t, got, createdKey, apiKeyCreateValue)
-		requireMutationRequest(t, recorder.requests(), http.MethodPost, apiKeysPath, body)
+	}
+	for _, test := range []struct {
+		name string
+		args []string
+	}{
+		{name: "missing scope flag"},
+		{name: "invalid scope flag", args: []string{"--scopes", "EVENT:READ"}},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			recorder := newHTTPSRecorder(t, func(w http.ResponseWriter, _ *http.Request) {
+				t.Error("API key creation reached the API with invalid grants")
+				w.WriteHeader(http.StatusBadRequest)
+			})
+			args := append([]string{"api-keys", "create", "--name", "Automation", "-o", "json"}, test.args...)
+			got := recorder.run(t, fixtureAPIKey, args...)
+			assertFailure(t, got, "scopes")
+			if requests := recorder.requests(); len(requests) != 0 {
+				t.Errorf("expected no request with invalid scopes, got %d", len(requests))
+			}
+		})
+	}
+	t.Run("empty scope array rejected", func(t *testing.T) {
+		const body = `{"name":"Automation","scopes":[]}`
+		recorder := newHTTPSRecorder(t, func(w http.ResponseWriter, _ *http.Request) {
+			writeJSON(w, http.StatusUnprocessableEntity,
+				`{"detail":[{"loc":["body","scopes"],"msg":"Expected at least one scope","type":"too_short"}]}`)
+		})
+		got := recorder.run(t, fixtureAPIKey, "api-keys", "create", "--body", body, "-o", "json")
+		assertFailure(t, got, "scopes", "scope")
+		if requests := recorder.requests(); len(requests) != 0 {
+			requireMutationRequest(t, requests, http.MethodPost, apiKeysPath, body)
+		}
 	})
 	t.Run("secret omitted from an error response", func(t *testing.T) {
 		const message = "Key creation response failed"
@@ -64,7 +129,7 @@ func TestOperation_createApiKey(t *testing.T) {
 			// A failed response carrying part of the success payload must still be safe to print.
 			writeJSON(w, http.StatusInternalServerError, `{"error":{"message":"`+message+`"},`+createdKey[1:])
 		})
-		got := runWithUnchangedCredentialConfig(t, recorder, nil, "api-keys", "create", "--name", "Automation", "-o", "json")
+		got := runWithUnchangedCredentialConfig(t, recorder, nil, "api-keys", "create", "--body", body, "-o", "json")
 		assertFailure(t, got, message)
 		if strings.Contains(got.stderr, apiKeyCreateValue) {
 			t.Error("creation error leaked the one-time key")

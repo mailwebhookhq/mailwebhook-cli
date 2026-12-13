@@ -76,6 +76,12 @@ func serializeRequestBody(request interface{}, nullable, optional bool, requestF
 		if tag != nil {
 			// request object (non-flattened)
 			requestVal := requestValType.FieldByName(requestFieldName)
+			// An unset optional wrapper means no body. A set wrapper may still encode null.
+			if body, ok := requestVal.Interface().(optionalnullable.OptionalNullableInterface); optional && ok {
+				if _, set := body.GetUntyped(); !set {
+					return nil, "", nil
+				}
+			}
 			val := reflect.ValueOf(requestVal.Interface())
 			if isNil(requestField.Type, requestVal) {
 				if !nullable && optional {

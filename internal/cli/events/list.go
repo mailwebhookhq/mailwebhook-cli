@@ -27,7 +27,7 @@ func initListCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "list",
 		Short:   "List events",
-		Long:    "Returns one page of events. Pass the next cursor back unchanged to retrieve the following page.",
+		Long:    "Returns one page of events. Pass the next cursor back unchanged to retrieve the following page.\n\nRequired API key permissions are event:read.",
 		Example: "  mailwebhook events list",
 		Args:    cobra.NoArgs,
 		RunE:    runListCmd,

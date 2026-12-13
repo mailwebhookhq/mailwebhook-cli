@@ -1,6 +1,6 @@
 # MailWebhook CLI
 
-`mailwebhook` is the command-line client for all 27 MailWebhook public API operations. Use it to inspect and replay events, manage routes and endpoints, set up HTTPS and chat integrations, request attachment URLs, check your project's billing plan, and manage API keys and webhook signing secrets.
+`mailwebhook` is the command-line client for all 43 MailWebhook public API operations. Use it to manage mailboxes, routes, endpoints, and project credentials, inspect and replay events, set up HTTPS and chat integrations, request attachment URLs, and check your project's billing plan.
 
 ## Install
 
@@ -22,7 +22,7 @@ Extract the archive. Run `./mailwebhook --help` on macOS and Linux or `.\mailweb
 
 ## Inspect a failed delivery
 
-Set `MW_API_KEY` to your MailWebhook project API key through your shell or secret manager. The CLI uses `https://app.mailwebhook.com` by default. Keep the key out of command history and shell scripts.
+Set `MW_API_KEY` to your MailWebhook project API key through your shell or secret manager. The CLI uses `https://app.mailwebhook.com` by default. Keep the key out of command history and shell scripts. Use a key with `event:read` for these reads and `event:write` for replay. When scopes are enforced, a valid key without a required permission receives HTTP 403 (`auth.insufficient_scope`). The public contract lists each operation's required permissions. [Public OpenAPI contract](api/openapi.json)
 
 ```sh
 mailwebhook events list --status failed --limit 20 -o json
@@ -44,6 +44,19 @@ mailwebhook events attempts EVENT_ID -o json
 
 The replay response reports whether the replay was queued. Use `events attempts` to check the delivery result as it becomes available.
 
+## Manage mailboxes
+
+Use `mailboxes` for connected mailbox settings, connection tests, and backfill controls. Use `hosted-mailboxes` to manage hosted mailboxes and their addresses. A key with `mailbox:read` can list both types of mailbox and check backfill status. Connection tests and changes require `mailbox:write`, which also covers those reads.
+
+```sh
+mailwebhook mailboxes list -o json
+mailwebhook mailboxes test MAILBOX_ID -o json
+mailwebhook mailboxes backfill-status MAILBOX_ID -o json
+mailwebhook hosted-mailboxes list -o json
+```
+
+Use `backfill-start`, `backfill-pause`, `backfill-resume`, and `backfill-cancel` to control a connected mailbox's backfill. The hosted mailbox commands `create-address`, `update-address`, and `delete-address` manage individual addresses. Pass IMAP credentials in a protected JSON file with `mailboxes create --request @FILE` or `mailboxes update MAILBOX_ID --body @FILE`. Use `@-` to read JSON from stdin. Run the command with `--help` for its request fields and required permissions.
+
 ## Configure a delivery route
 
 Save this example as `https-pair.json` and replace the example name and destination with your own values.
@@ -55,7 +68,7 @@ Save this example as `https-pair.json` and replace the example name and destinat
 }
 ```
 
-Pass the file to `--body @FILE` to create or reuse an HTTPS endpoint and route. Use the returned `route_id` in place of `ROUTE_ID` to inspect the route or send a partial update. `--body @-` reads the JSON document from stdin.
+Pass the file to `--body @FILE` to create or reuse an HTTPS endpoint and route. Use a key with both `endpoint:write` and `route:write` for onboarding. Use the returned `route_id` in place of `ROUTE_ID` to inspect the route or send a partial update. `--body @-` reads the JSON document from stdin.
 
 ```sh
 mailwebhook onboarding https-route-pair --body @https-pair.json -o json
@@ -77,21 +90,21 @@ The JSON response contains `url` and `expires_at`, plus any supplied `method` an
 
 ## Manage project API keys
 
-List key metadata to find each key's `id` and `enabled` state. Create an additional key with its own label, or rename an existing key by ID.
+Use a key with `project:read` to list each key's `id`, `enabled` state, and selected `scopes`. Key creation, rename, disablement, and reset require `project:admin`. Creating a key requires an explicit, nonempty list of case-sensitive scopes. For example, issue a key with `event:read` for read-only event automation.
 
 ```sh
 mailwebhook api-keys list -o json
-mailwebhook api-keys create --name 'New automation key' -o json
+mailwebhook api-keys create --name 'New automation key' --scopes event:read -o json
 mailwebhook api-keys rename API_KEY_ID --name 'Delivery automation' -o json
 ```
 
-Creation leaves existing enabled keys usable and returns the new key's one-time `api_key.secret`. Keep stdout out of logs and save the value directly to a secret manager. Set `MW_API_KEY` from the saved value and verify it with `mailwebhook events list --limit 1 -o json` before switching your automation to it. Once callers have moved off an old key, disable that key by its ID.
+Repeat `--scopes` to select additional grants. Creation leaves existing enabled keys usable and returns the new key's one-time `api_key.secret`. Keep stdout out of logs and save the value directly to a secret manager. Set `MW_API_KEY` from the saved value and verify it with `mailwebhook events list --limit 1 -o json` before switching your automation to it. To change scopes, create a replacement key and switch over before disabling the old key by ID.
 
 ```sh
 mailwebhook api-keys disable OLD_API_KEY_ID
 ```
 
-Use reset only when you intend to disable every previously enabled key, including the calling key. Save the one-time `api_key.secret` from the response and update your clients with the replacement.
+Use reset only when you intend to disable every previously enabled key, including the calling key. Reset creates a replacement with `project:admin`. Save the one-time `api_key.secret` from the response and update your clients with the replacement.
 
 ```sh
 mailwebhook api-keys reset --request '{"api_key_name":"replacement"}' -o json

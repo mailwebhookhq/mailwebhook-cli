@@ -10,11 +10,12 @@ case "$phase" in
     1) tags=phase1 ;;
     2) tags=phase1,phase2 ;;
     3) tags=phase1,phase2,phase3 ;;
-    *) echo 'PHASE must be 1, 2, or 3' >&2; exit 2 ;;
+    4) tags=phase1,phase2,phase3,phase4 ;;
+    *) echo 'PHASE must be 1, 2, 3, or 4' >&2; exit 2 ;;
 esac
 case "$active" in
-    1|2|3) ;;
-    *) echo 'generation/active-phase must contain 1, 2, or 3' >&2; exit 2 ;;
+    1|2|3|4) ;;
+    *) echo 'generation/active-phase must contain 1, 2, 3, or 4' >&2; exit 2 ;;
 esac
 
 # Test the CLI package alone so its binary and phase flags reach only that suite.

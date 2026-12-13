@@ -30,7 +30,7 @@ func initUpdateCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "update [route-id]",
 		Short:   "Update a route",
-		Long:    "Send the fields you want to update.",
+		Long:    "Send the fields you want to update.\n\nRequired API key permissions are route:write.",
 		Example: "  mailwebhook routes update --route-id fdf70ef7-6cca-4120-bcd1-4e29bb1e3067",
 		Args:    flagutil.PositionalFlagArgs,
 		RunE:    runUpdateCmd,

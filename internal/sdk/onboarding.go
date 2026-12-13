@@ -35,6 +35,8 @@ func newOnboarding(rootSDK *SDK, sdkConfig config.SDKConfiguration, hooks *hooks
 
 // ChatRoutePair - Create or reuse a chat route pair
 // Returns 200 when both resources are reused and 201 when at least one resource is created.
+//
+// Required API key permissions are endpoint:write, route:write.
 func (s *Onboarding) ChatRoutePair(ctx context.Context, request components.ChatRoutePairCreateRequest, opts ...operations.Option) (*operations.CreateChatRoutePairResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -175,6 +177,31 @@ func (s *Onboarding) ChatRoutePair(ctx context.Context, request components.ChatR
 			}
 			return nil, sdkerrors.NewSDKDefaultError(fmt.Sprintf("unknown content-type received: %s", httpRes.Header.Get("Content-Type")), httpRes.StatusCode, string(rawBody), httpRes)
 		}
+	case httpRes.StatusCode == 403:
+		switch {
+		case utils.MatchContentType(httpRes.Header.Get("Content-Type"), `application/json`):
+			rawBody, err := utils.ConsumeRawBody(httpRes)
+			if err != nil {
+				return nil, err
+			}
+
+			var out sdkerrors.ProjectScopeError
+			if err := utils.UnmarshalJsonFromResponseBody(bytes.NewBuffer(rawBody), &out, ""); err != nil {
+				return nil, sdkerrors.NewResponseValidationError("response did not match the declared error schema", httpRes.StatusCode, string(rawBody), httpRes, err)
+			}
+
+			out.HTTPMeta = components.HTTPMetadata{
+				Request:  req,
+				Response: httpRes,
+			}
+			return nil, &out
+		default:
+			rawBody, err := utils.ConsumeRawBody(httpRes)
+			if err != nil {
+				return nil, err
+			}
+			return nil, sdkerrors.NewSDKDefaultError(fmt.Sprintf("unknown content-type received: %s", httpRes.Header.Get("Content-Type")), httpRes.StatusCode, string(rawBody), httpRes)
+		}
 	case httpRes.StatusCode == 422:
 		switch {
 		case utils.MatchContentType(httpRes.Header.Get("Content-Type"), `application/json`):
@@ -226,6 +253,8 @@ func (s *Onboarding) ChatRoutePair(ctx context.Context, request components.ChatR
 
 // HTTPSRoutePair - Create or reuse an HTTPS route pair
 // Returns 200 when both resources are reused and 201 when at least one resource is created.
+//
+// Required API key permissions are endpoint:write, route:write.
 func (s *Onboarding) HTTPSRoutePair(ctx context.Context, request components.HTTPSRoutePairCreateRequest, opts ...operations.Option) (*operations.CreateHTTPSRoutePairResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -359,6 +388,31 @@ func (s *Onboarding) HTTPSRoutePair(ctx context.Context, request components.HTTP
 
 				res.HTTPSRoutePairCreateResponse = &out
 			}
+		default:
+			rawBody, err := utils.ConsumeRawBody(httpRes)
+			if err != nil {
+				return nil, err
+			}
+			return nil, sdkerrors.NewSDKDefaultError(fmt.Sprintf("unknown content-type received: %s", httpRes.Header.Get("Content-Type")), httpRes.StatusCode, string(rawBody), httpRes)
+		}
+	case httpRes.StatusCode == 403:
+		switch {
+		case utils.MatchContentType(httpRes.Header.Get("Content-Type"), `application/json`):
+			rawBody, err := utils.ConsumeRawBody(httpRes)
+			if err != nil {
+				return nil, err
+			}
+
+			var out sdkerrors.ProjectScopeError
+			if err := utils.UnmarshalJsonFromResponseBody(bytes.NewBuffer(rawBody), &out, ""); err != nil {
+				return nil, sdkerrors.NewResponseValidationError("response did not match the declared error schema", httpRes.StatusCode, string(rawBody), httpRes, err)
+			}
+
+			out.HTTPMeta = components.HTTPMetadata{
+				Request:  req,
+				Response: httpRes,
+			}
+			return nil, &out
 		default:
 			rawBody, err := utils.ConsumeRawBody(httpRes)
 			if err != nil {

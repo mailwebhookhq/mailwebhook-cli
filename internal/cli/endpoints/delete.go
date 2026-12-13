@@ -24,7 +24,7 @@ func initDeleteCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "delete [endpoint-id]",
 		Short:   "Delete an endpoint",
-		Long:    "Delete an endpoint",
+		Long:    "Delete an endpoint\n\nRequired API key permissions are endpoint:write.",
 		Example: "  mailwebhook endpoints delete --endpoint-id 5af0dee8-318f-4ad5-ae54-def396dc8442",
 		Args:    flagutil.PositionalFlagArgs,
 		RunE:    runDeleteCmd,

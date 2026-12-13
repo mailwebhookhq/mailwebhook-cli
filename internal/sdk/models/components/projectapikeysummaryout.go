@@ -19,6 +19,8 @@ type ProjectAPIKeySummaryOut struct {
 	ID             string     `json:"id"`
 	LastUsedAt     *time.Time `json:"last_used_at"`
 	Name           string     `json:"name"`
+	// Only the grants selected at issuance, sorted by name without duplicates.
+	Scopes []Scope `json:"scopes"`
 }
 
 func (p ProjectAPIKeySummaryOut) MarshalJSON() ([]byte, error) {
@@ -86,4 +88,11 @@ func (p *ProjectAPIKeySummaryOut) GetName() string {
 		return ""
 	}
 	return p.Name
+}
+
+func (p *ProjectAPIKeySummaryOut) GetScopes() []Scope {
+	if p == nil {
+		return []Scope{}
+	}
+	return p.Scopes
 }

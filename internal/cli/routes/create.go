@@ -30,7 +30,7 @@ func initCreateCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "create",
 		Short:   "Create a route",
-		Long:    "Omit the signing secret key identifier to use the active project signing secret.",
+		Long:    "Omit the signing secret key identifier to use the active project signing secret.\n\nRequired API key permissions are route:write.",
 		Example: "  mailwebhook routes create --endpoint-id 9d15b391-0f4a-4d08-8ff2-fd54fbaa7662 --name <value> --pipeline '{}' --rule '{}'",
 		Args:    cobra.NoArgs,
 		RunE:    runCreateCmd,

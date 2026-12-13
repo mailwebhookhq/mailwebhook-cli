@@ -18,7 +18,7 @@ func initListCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "list",
 		Short:   "List routes",
-		Long:    "List routes",
+		Long:    "List routes\n\nRequired API key permissions are route:read.",
 		Example: "  mailwebhook routes list",
 		Args:    cobra.NoArgs,
 		RunE:    runListCmd,

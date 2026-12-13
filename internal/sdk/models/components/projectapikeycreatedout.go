@@ -19,6 +19,8 @@ type ProjectAPIKeyCreatedOut struct {
 	ID             string     `json:"id"`
 	LastUsedAt     *time.Time `json:"last_used_at"`
 	Name           string     `json:"name"`
+	// Only the grants selected at issuance, sorted by name without duplicates.
+	Scopes []Scope `json:"scopes"`
 	// Plaintext API key returned only once.
 	Secret string `json:"secret"`
 }
@@ -88,6 +90,13 @@ func (p *ProjectAPIKeyCreatedOut) GetName() string {
 		return ""
 	}
 	return p.Name
+}
+
+func (p *ProjectAPIKeyCreatedOut) GetScopes() []Scope {
+	if p == nil {
+		return []Scope{}
+	}
+	return p.Scopes
 }
 
 func (p *ProjectAPIKeyCreatedOut) GetSecret() string {

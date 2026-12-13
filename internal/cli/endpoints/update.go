@@ -27,7 +27,7 @@ func initUpdateCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "update [endpoint-id]",
 		Short:   "Update an endpoint",
-		Long:    "Update an endpoint",
+		Long:    "Update an endpoint\n\nRequired API key permissions are endpoint:write.",
 		Example: "  mailwebhook endpoints update --endpoint-id 3b4d2e0d-90b6-4daa-bcb1-f82a22b3c4a9",
 		Args:    flagutil.PositionalFlagArgs,
 		RunE:    runUpdateCmd,

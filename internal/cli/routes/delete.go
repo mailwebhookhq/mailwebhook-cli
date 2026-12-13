@@ -24,7 +24,7 @@ func initDeleteCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "delete [route-id]",
 		Short:   "Delete a route",
-		Long:    "Delete a route",
+		Long:    "Delete a route\n\nRequired API key permissions are route:write.",
 		Example: "  mailwebhook routes delete --route-id 906c1be4-45ee-4a83-baca-c18da77078f1",
 		Args:    flagutil.PositionalFlagArgs,
 		RunE:    runDeleteCmd,

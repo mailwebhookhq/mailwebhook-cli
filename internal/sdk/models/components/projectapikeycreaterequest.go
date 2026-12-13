@@ -8,6 +8,8 @@ package components
 type ProjectAPIKeyCreateRequest struct {
 	// Human-readable label for the new API key.
 	Name string `json:"name"`
+	// Select at least one grant. Names are case-sensitive. Repeats count once.
+	Scopes []Scope `json:"scopes"`
 }
 
 func (p *ProjectAPIKeyCreateRequest) GetName() string {
@@ -15,4 +17,11 @@ func (p *ProjectAPIKeyCreateRequest) GetName() string {
 		return ""
 	}
 	return p.Name
+}
+
+func (p *ProjectAPIKeyCreateRequest) GetScopes() []Scope {
+	if p == nil {
+		return []Scope{}
+	}
+	return p.Scopes
 }

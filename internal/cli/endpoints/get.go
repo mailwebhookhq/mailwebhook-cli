@@ -24,7 +24,7 @@ func initGetCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "get [endpoint-id]",
 		Short:   "Get an endpoint",
-		Long:    "Get an endpoint",
+		Long:    "Get an endpoint\n\nRequired API key permissions are endpoint:read.",
 		Example: "  mailwebhook endpoints get --endpoint-id 2f411147-02bd-4af4-be7e-13f21d0b577e",
 		Args:    flagutil.PositionalFlagArgs,
 		RunE:    runGetCmd,

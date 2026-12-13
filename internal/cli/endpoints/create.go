@@ -27,7 +27,7 @@ func initCreateCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "create",
 		Short:   "Create an endpoint",
-		Long:    "Create an endpoint",
+		Long:    "Create an endpoint\n\nRequired API key permissions are endpoint:write.",
 		Example: "  mailwebhook endpoints create --url https://flowery-step.info",
 		Args:    cobra.NoArgs,
 		RunE:    runCreateCmd,

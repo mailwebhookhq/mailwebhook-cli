@@ -18,7 +18,7 @@ func initGetCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "get",
 		Short:   "Get project signing-secret metadata",
-		Long:    "Returns the active and pending signing-secret metadata. Each entry is null when that signing secret is absent. Plaintext secrets are available only in the response that creates them.",
+		Long:    "Returns the active and pending signing-secret metadata. Each entry is null when that signing secret is absent. Plaintext secrets are available only in the response that creates them.\n\nRequired API key permissions are project:read.",
 		Example: "  mailwebhook signing-secrets get",
 		Args:    cobra.NoArgs,
 		RunE:    runGetCmd,

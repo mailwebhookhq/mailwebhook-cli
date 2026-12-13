@@ -33,7 +33,9 @@ func newAPIKeys(rootSDK *SDK, sdkConfig config.SDKConfiguration, hooks *hooks.Ho
 }
 
 // Reset project API keys
-// Creates a replacement key and disables all previously enabled keys, including the calling key. Save the replacement secret securely from this response because it is returned only once. If the response is lost, the reset may have succeeded and the replacement secret cannot be retrieved. Check the project's key state before requesting another reset.
+// Creates a replacement key and disables all previously enabled keys, including the calling key. Save the replacement secret securely from this response because it is returned only once. If the response is lost, the reset may have succeeded and the replacement secret cannot be retrieved. Check the project's key state before requesting another reset. The replacement key has project:admin access.
+//
+// Required API key permissions are project:admin.
 func (s *APIKeys) Reset(ctx context.Context, request any, opts ...operations.Option) (*operations.ResetAPIKeysResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -172,6 +174,31 @@ func (s *APIKeys) Reset(ctx context.Context, request any, opts ...operations.Opt
 			}
 			return nil, sdkerrors.NewSDKDefaultError(fmt.Sprintf("unknown content-type received: %s", httpRes.Header.Get("Content-Type")), httpRes.StatusCode, string(rawBody), httpRes)
 		}
+	case httpRes.StatusCode == 403:
+		switch {
+		case utils.MatchContentType(httpRes.Header.Get("Content-Type"), `application/json`):
+			rawBody, err := utils.ConsumeRawBody(httpRes)
+			if err != nil {
+				return nil, err
+			}
+
+			var out sdkerrors.ProjectScopeError
+			if err := utils.UnmarshalJsonFromResponseBody(bytes.NewBuffer(rawBody), &out, ""); err != nil {
+				return nil, sdkerrors.NewResponseValidationError("response did not match the declared error schema", httpRes.StatusCode, string(rawBody), httpRes, err)
+			}
+
+			out.HTTPMeta = components.HTTPMetadata{
+				Request:  req,
+				Response: httpRes,
+			}
+			return nil, &out
+		default:
+			rawBody, err := utils.ConsumeRawBody(httpRes)
+			if err != nil {
+				return nil, err
+			}
+			return nil, sdkerrors.NewSDKDefaultError(fmt.Sprintf("unknown content-type received: %s", httpRes.Header.Get("Content-Type")), httpRes.StatusCode, string(rawBody), httpRes)
+		}
 	case httpRes.StatusCode == 422:
 		switch {
 		case utils.MatchContentType(httpRes.Header.Get("Content-Type"), `application/json`):
@@ -224,7 +251,9 @@ func (s *APIKeys) Reset(ctx context.Context, request any, opts ...operations.Opt
 }
 
 // List project API keys
-// Returns project API key metadata, including each key's ID, label, and enabled state. Plaintext secrets are excluded.
+// Returns project API key metadata, including each key's ID, label, and enabled state. Plaintext secrets are excluded. Includes each key’s explicitly granted scopes.
+//
+// Required API key permissions are project:read.
 func (s *APIKeys) List(ctx context.Context, opts ...operations.Option) (*operations.ListAPIKeysResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -355,6 +384,31 @@ func (s *APIKeys) List(ctx context.Context, opts ...operations.Option) (*operati
 			}
 			return nil, sdkerrors.NewSDKDefaultError(fmt.Sprintf("unknown content-type received: %s", httpRes.Header.Get("Content-Type")), httpRes.StatusCode, string(rawBody), httpRes)
 		}
+	case httpRes.StatusCode == 403:
+		switch {
+		case utils.MatchContentType(httpRes.Header.Get("Content-Type"), `application/json`):
+			rawBody, err := utils.ConsumeRawBody(httpRes)
+			if err != nil {
+				return nil, err
+			}
+
+			var out sdkerrors.ProjectScopeError
+			if err := utils.UnmarshalJsonFromResponseBody(bytes.NewBuffer(rawBody), &out, ""); err != nil {
+				return nil, sdkerrors.NewResponseValidationError("response did not match the declared error schema", httpRes.StatusCode, string(rawBody), httpRes, err)
+			}
+
+			out.HTTPMeta = components.HTTPMetadata{
+				Request:  req,
+				Response: httpRes,
+			}
+			return nil, &out
+		default:
+			rawBody, err := utils.ConsumeRawBody(httpRes)
+			if err != nil {
+				return nil, err
+			}
+			return nil, sdkerrors.NewSDKDefaultError(fmt.Sprintf("unknown content-type received: %s", httpRes.Header.Get("Content-Type")), httpRes.StatusCode, string(rawBody), httpRes)
+		}
 	case httpRes.StatusCode == 422:
 		switch {
 		case utils.MatchContentType(httpRes.Header.Get("Content-Type"), `application/json`):
@@ -407,7 +461,9 @@ func (s *APIKeys) List(ctx context.Context, opts ...operations.Option) (*operati
 }
 
 // Create a project API key
-// Creates an additional API key with the supplied name. Existing enabled keys remain usable. Save the new secret securely from this response because it is returned only once.
+// Creates an additional API key with the supplied name. Existing enabled keys remain usable. Save the new secret securely from this response because it is returned only once. Supply at least one explicit scope. The selected grants are fixed at creation.
+//
+// Required API key permissions are project:admin.
 func (s *APIKeys) Create(ctx context.Context, request components.ProjectAPIKeyCreateRequest, opts ...operations.Option) (*operations.CreateAPIKeyResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -546,6 +602,31 @@ func (s *APIKeys) Create(ctx context.Context, request components.ProjectAPIKeyCr
 			}
 			return nil, sdkerrors.NewSDKDefaultError(fmt.Sprintf("unknown content-type received: %s", httpRes.Header.Get("Content-Type")), httpRes.StatusCode, string(rawBody), httpRes)
 		}
+	case httpRes.StatusCode == 403:
+		switch {
+		case utils.MatchContentType(httpRes.Header.Get("Content-Type"), `application/json`):
+			rawBody, err := utils.ConsumeRawBody(httpRes)
+			if err != nil {
+				return nil, err
+			}
+
+			var out sdkerrors.ProjectScopeError
+			if err := utils.UnmarshalJsonFromResponseBody(bytes.NewBuffer(rawBody), &out, ""); err != nil {
+				return nil, sdkerrors.NewResponseValidationError("response did not match the declared error schema", httpRes.StatusCode, string(rawBody), httpRes, err)
+			}
+
+			out.HTTPMeta = components.HTTPMetadata{
+				Request:  req,
+				Response: httpRes,
+			}
+			return nil, &out
+		default:
+			rawBody, err := utils.ConsumeRawBody(httpRes)
+			if err != nil {
+				return nil, err
+			}
+			return nil, sdkerrors.NewSDKDefaultError(fmt.Sprintf("unknown content-type received: %s", httpRes.Header.Get("Content-Type")), httpRes.StatusCode, string(rawBody), httpRes)
+		}
 	case httpRes.StatusCode == 422:
 		switch {
 		case utils.MatchContentType(httpRes.Header.Get("Content-Type"), `application/json`):
@@ -601,6 +682,8 @@ func (s *APIKeys) Create(ctx context.Context, request components.ProjectAPIKeyCr
 
 // Disable a project API key
 // Disables the specified API key in the calling project. The disabled key can no longer authenticate API requests.
+//
+// Required API key permissions are project:admin.
 func (s *APIKeys) Disable(ctx context.Context, request operations.DisableAPIKeyRequest, opts ...operations.Option) (*operations.DisableAPIKeyResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -704,6 +787,31 @@ func (s *APIKeys) Disable(ctx context.Context, request operations.DisableAPIKeyR
 		} else if _, err := utils.ConsumeRawBody(httpRes); err != nil {
 			return nil, err
 		}
+	case httpRes.StatusCode == 403:
+		switch {
+		case utils.MatchContentType(httpRes.Header.Get("Content-Type"), `application/json`):
+			rawBody, err := utils.ConsumeRawBody(httpRes)
+			if err != nil {
+				return nil, err
+			}
+
+			var out sdkerrors.ProjectScopeError
+			if err := utils.UnmarshalJsonFromResponseBody(bytes.NewBuffer(rawBody), &out, ""); err != nil {
+				return nil, sdkerrors.NewResponseValidationError("response did not match the declared error schema", httpRes.StatusCode, string(rawBody), httpRes, err)
+			}
+
+			out.HTTPMeta = components.HTTPMetadata{
+				Request:  req,
+				Response: httpRes,
+			}
+			return nil, &out
+		default:
+			rawBody, err := utils.ConsumeRawBody(httpRes)
+			if err != nil {
+				return nil, err
+			}
+			return nil, sdkerrors.NewSDKDefaultError(fmt.Sprintf("unknown content-type received: %s", httpRes.Header.Get("Content-Type")), httpRes.StatusCode, string(rawBody), httpRes)
+		}
 	case httpRes.StatusCode == 422:
 		switch {
 		case utils.MatchContentType(httpRes.Header.Get("Content-Type"), `application/json`):
@@ -758,7 +866,9 @@ func (s *APIKeys) Disable(ctx context.Context, request operations.DisableAPIKeyR
 }
 
 // Rename a project API key
-// Changes the label of the specified API key and returns its updated metadata.
+// Changes the label of the specified API key and returns its updated metadata. Renaming preserves the existing scope grants.
+//
+// Required API key permissions are project:admin.
 func (s *APIKeys) Rename(ctx context.Context, request operations.RenameAPIKeyRequest, opts ...operations.Option) (*operations.RenameAPIKeyResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -889,6 +999,31 @@ func (s *APIKeys) Rename(ctx context.Context, request operations.RenameAPIKeyReq
 
 				res.ProjectAPIKeyResponse = &out
 			}
+		default:
+			rawBody, err := utils.ConsumeRawBody(httpRes)
+			if err != nil {
+				return nil, err
+			}
+			return nil, sdkerrors.NewSDKDefaultError(fmt.Sprintf("unknown content-type received: %s", httpRes.Header.Get("Content-Type")), httpRes.StatusCode, string(rawBody), httpRes)
+		}
+	case httpRes.StatusCode == 403:
+		switch {
+		case utils.MatchContentType(httpRes.Header.Get("Content-Type"), `application/json`):
+			rawBody, err := utils.ConsumeRawBody(httpRes)
+			if err != nil {
+				return nil, err
+			}
+
+			var out sdkerrors.ProjectScopeError
+			if err := utils.UnmarshalJsonFromResponseBody(bytes.NewBuffer(rawBody), &out, ""); err != nil {
+				return nil, sdkerrors.NewResponseValidationError("response did not match the declared error schema", httpRes.StatusCode, string(rawBody), httpRes, err)
+			}
+
+			out.HTTPMeta = components.HTTPMetadata{
+				Request:  req,
+				Response: httpRes,
+			}
+			return nil, &out
 		default:
 			rawBody, err := utils.ConsumeRawBody(httpRes)
 			if err != nil {

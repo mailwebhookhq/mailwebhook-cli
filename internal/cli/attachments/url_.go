@@ -27,7 +27,7 @@ func initUrlCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "url",
 		Short:   "Get an attachment URL",
-		Long:    "Returns a time-limited URL and instructions for downloading an attachment. Use the supplied method and headers when making the download request.",
+		Long:    "Returns a time-limited URL and instructions for downloading an attachment. Use the supplied method and headers when making the download request.\n\nRequired API key permissions are attachment:read.",
 		Example: "  mailwebhook attachments url --message-id <id> --attachment-id <id>",
 		Args:    cobra.NoArgs,
 		RunE:    runUrlCmd,

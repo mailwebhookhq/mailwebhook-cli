@@ -18,7 +18,7 @@ func initDiscardPendingCmd(parent *cobra.Command) error {
 	var cmd = &cobra.Command{
 		Use:     "discard-pending",
 		Short:   "Discard the pending signing secret",
-		Long:    "Discards the pending signing-secret rotation. The active signing secret continues to sign deliveries.",
+		Long:    "Discards the pending signing-secret rotation. The active signing secret continues to sign deliveries.\n\nRequired API key permissions are project:admin.",
 		Example: "  mailwebhook signing-secrets discard-pending",
 		Args:    cobra.NoArgs,
 		RunE:    runDiscardPendingCmd,

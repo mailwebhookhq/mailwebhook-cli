@@ -25,5 +25,21 @@
   {"method": "get", "path": "/v1/project/signing-secret", "group": "signing-secrets", "command": "get", "args": [], "phase": 3},
   {"method": "post", "path": "/v1/project/signing-secret/rotate", "group": "signing-secrets", "command": "rotate", "args": [], "phase": 3},
   {"method": "post", "path": "/v1/project/signing-secret/activate", "group": "signing-secrets", "command": "activate", "args": [], "phase": 3},
-  {"method": "delete", "path": "/v1/project/signing-secret/pending", "group": "signing-secrets", "command": "discard-pending", "args": [], "phase": 3}
+  {"method": "delete", "path": "/v1/project/signing-secret/pending", "group": "signing-secrets", "command": "discard-pending", "args": [], "phase": 3},
+  {"method": "get", "path": "/v1/mailboxes", "group": "mailboxes", "command": "list", "args": [], "phase": 4},
+  {"method": "post", "path": "/v1/mailboxes", "group": "mailboxes", "command": "create", "args": [], "phase": 4},
+  {"method": "patch", "path": "/v1/mailboxes/{mailbox_id}", "group": "mailboxes", "command": "update", "args": ["mailbox_id"], "phase": 4},
+  {"method": "delete", "path": "/v1/mailboxes/{mailbox_id}", "group": "mailboxes", "command": "delete", "args": ["mailbox_id"], "phase": 4},
+  {"method": "post", "path": "/v1/mailboxes/{mailbox_id}:test", "group": "mailboxes", "command": "test", "args": ["mailbox_id"], "phase": 4},
+  {"method": "get", "path": "/v1/mailboxes/{mailbox_id}/backfill", "group": "mailboxes", "command": "backfill-status", "args": ["mailbox_id"], "phase": 4},
+  {"method": "post", "path": "/v1/mailboxes/{mailbox_id}/backfill", "group": "mailboxes", "command": "backfill-start", "args": ["mailbox_id"], "phase": 4},
+  {"method": "post", "path": "/v1/mailboxes/{mailbox_id}/backfill:pause", "group": "mailboxes", "command": "backfill-pause", "args": ["mailbox_id"], "phase": 4},
+  {"method": "post", "path": "/v1/mailboxes/{mailbox_id}/backfill:resume", "group": "mailboxes", "command": "backfill-resume", "args": ["mailbox_id"], "phase": 4},
+  {"method": "post", "path": "/v1/mailboxes/{mailbox_id}/backfill:cancel", "group": "mailboxes", "command": "backfill-cancel", "args": ["mailbox_id"], "phase": 4},
+  {"method": "get", "path": "/v1/hosted-mailboxes", "group": "hosted-mailboxes", "command": "list", "args": [], "phase": 4},
+  {"method": "post", "path": "/v1/hosted-mailboxes", "group": "hosted-mailboxes", "command": "create", "args": [], "phase": 4},
+  {"method": "patch", "path": "/v1/hosted-mailboxes/{hosted_mailbox_id}", "group": "hosted-mailboxes", "command": "update", "args": ["hosted_mailbox_id"], "phase": 4},
+  {"method": "post", "path": "/v1/hosted-mailboxes/{hosted_mailbox_id}/addresses", "group": "hosted-mailboxes", "command": "create-address", "args": ["hosted_mailbox_id"], "phase": 4},
+  {"method": "patch", "path": "/v1/hosted-mailboxes/addresses/{inbound_address_id}", "group": "hosted-mailboxes", "command": "update-address", "args": ["inbound_address_id"], "phase": 4},
+  {"method": "delete", "path": "/v1/hosted-mailboxes/addresses/{inbound_address_id}", "group": "hosted-mailboxes", "command": "delete-address", "args": ["inbound_address_id"], "phase": 4}
 ]
